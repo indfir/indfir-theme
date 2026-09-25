@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'INDFIR_VERSION', '2.0.0' );
+define( 'INDFIR_VERSION', '2.2.0' );
 define( 'INDFIR_DIR', get_template_directory() );
 define( 'INDFIR_URI', get_template_directory_uri() );
 
@@ -149,12 +149,13 @@ function indfir_scripts() {
 		null
 	);
 
-	// Main stylesheet with cache-buster
+	// Main stylesheet with dynamic cache-buster
+	$style_ver = INDFIR_VERSION . '.' . ( file_exists( INDFIR_DIR . '/style.css' ) ? filemtime( INDFIR_DIR . '/style.css' ) : time() );
 	wp_enqueue_style(
 		'indfir-style',
 		get_stylesheet_uri(),
 		array(),
-		INDFIR_VERSION
+		$style_ver
 	);
 
 	// Theme scripts (vanilla JS)
@@ -162,7 +163,7 @@ function indfir_scripts() {
 		'indfir-theme',
 		INDFIR_URI . '/assets/js/theme.js',
 		array(),
-		INDFIR_VERSION,
+		$style_ver,
 		true
 	);
 

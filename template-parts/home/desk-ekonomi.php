@@ -26,6 +26,14 @@ $ekonomi_query = new WP_Query( array(
 ) );
 
 if ( ! $ekonomi_query->have_posts() ) {
+	$ekonomi_query = new WP_Query( array(
+		'cat'            => $ekonomi_cat->term_id,
+		'posts_per_page' => 3,
+		'post_status'    => 'publish',
+	) );
+}
+
+if ( ! $ekonomi_query->have_posts() ) {
 	return;
 }
 
@@ -67,7 +75,7 @@ $desks = array(
 	<div class="if-ekonomi-grid">
 		<?php foreach ( $ekonomi_posts as $idx => $post ) :
 			$desk_info = isset( $desks[ $idx ] ) ? $desks[ $idx ] : $desks[0];
-			$kicker = indfir_get_post_kicker( $post->ID );
+			$kicker    = indfir_get_post_kicker( $post->ID );
 		?>
 			<article class="if-ekonomi-card">
 				<div class="if-ekonomi-card__desk-bar">
@@ -75,7 +83,7 @@ $desks = array(
 				</div>
 				<a href="<?php echo esc_url( get_permalink( $post->ID ) ); ?>" class="if-ekonomi-card__thumb-wrap" tabindex="-1" aria-hidden="true">
 					<?php if ( has_post_thumbnail( $post->ID ) ) : ?>
-						<?php echo get_the_post_thumbnail( $post->ID, 'medium', array( 'loading' => 'lazy', 'class' => 'if-ekonomi-card__img' ) ); ?>
+						<?php echo get_the_post_thumbnail( $post->ID, 'medium_large', array( 'loading' => 'lazy', 'class' => 'if-ekonomi-card__img' ) ); ?>
 					<?php else : ?>
 						<div class="if-thumb-placeholder"><?php esc_html_e( '[DATA PASAR]', 'indfir-2026' ); ?></div>
 					<?php endif; ?>
@@ -93,7 +101,7 @@ $desks = array(
 						<?php echo esc_html( wp_trim_words( get_the_excerpt( $post->ID ), 18, '...' ) ); ?>
 					</p>
 					<div class="if-ekonomi-card__footer">
-						<span class="if-mono if-ekonomi-card__date"><?php echo esc_html( strtoupper( wp_date( 'j M Y', get_the_time( 'U', $post->ID ) ) ) ); ?></span>
+						<span class="if-mono if-ekonomi-card__date"><?php echo esc_html( indfir_human_time_id( get_the_time( 'U', $post->ID ) ) ); ?></span>
 						<span class="if-mono if-ekonomi-card__read"><?php echo esc_html( indfir_get_reading_time( $post->ID ) ); ?></span>
 					</div>
 				</div>

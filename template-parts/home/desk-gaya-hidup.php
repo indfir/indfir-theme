@@ -37,6 +37,14 @@ $lifestyle_query = new WP_Query( array(
 ) );
 
 if ( ! $lifestyle_query->have_posts() ) {
+	$lifestyle_query = new WP_Query( array(
+		'category__in'   => $cat_ids,
+		'posts_per_page' => 4,
+		'post_status'    => 'publish',
+	) );
+}
+
+if ( ! $lifestyle_query->have_posts() ) {
 	return;
 }
 
