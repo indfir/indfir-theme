@@ -3621,6 +3621,566 @@ hr {
   margin: 0;
 }
 
+/* ==========================================================================
+   Editorial Desks: 01 Berita, 02 Teknologi, 03 Ekonomi, 04 Olahraga, 05 Sains, 07 Gaya Hidup
+   ========================================================================== */
+
+.if-desk-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--if-ink);
+  padding-bottom: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.if-desk-header__main {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.if-desk-header__num {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--if-accent);
+  letter-spacing: 0.06em;
+}
+
+.if-desk-header__title {
+  font-family: var(--if-font-head);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 0;
+  color: var(--if-ink);
+}
+
+.if-desk-header__title a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.if-desk-header__title a:hover {
+  color: var(--if-navy);
+}
+
+.if-desk-header__subtopics {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--if-muted);
+}
+
+.if-desk-header__subtopics a {
+  color: var(--if-body);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.if-desk-header__subtopics a:hover {
+  color: var(--if-navy);
+  text-decoration: underline;
+}
+
+.if-desk-header__sep {
+  color: var(--if-border);
+}
+
+.if-desk-header__more {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--if-ink);
+  text-decoration: none;
+  transition: color 0.15s ease, transform 0.15s ease;
+  white-space: nowrap;
+}
+
+.if-desk-header__more:hover {
+  color: var(--if-navy);
+  transform: translateX(2px);
+}
+
+/* Dual Desks Grid (Berita & Teknologi, Sains & Olahraga) */
+.if-home-desks {
+  margin-bottom: 64px;
+}
+
+.if-desks-dual-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 40px;
+  row-gap: 48px;
+}
+
+.if-desk-col {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Desk Lead Card */
+.if-desk-lead-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--if-border);
+}
+
+.if-desk-lead-card__thumb-wrap {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--if-bg-subtle, #e9ecef);
+  border-radius: var(--if-radius, 4px);
+}
+
+.if-desk-lead-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.if-desk-lead-card:hover .if-desk-lead-card__img {
+  transform: scale(1.03);
+}
+
+.if-desk-lead-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.if-desk-lead-card__kicker {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--if-accent);
+  text-transform: uppercase;
+}
+
+.if-desk-lead-card__title {
+  font-family: var(--if-font-head);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0;
+  color: var(--if-ink);
+}
+
+.if-desk-lead-card__title a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.if-desk-lead-card__title a:hover {
+  color: var(--if-navy);
+}
+
+.if-desk-lead-card__excerpt {
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--if-body);
+  margin: 0;
+}
+
+.if-desk-lead-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--if-muted);
+}
+
+.if-desk-lead-card__sep {
+  color: var(--if-border);
+}
+
+/* Secondary Stories List in Desk */
+.if-desk-stories-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.if-desk-story-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--if-border);
+  text-decoration: none;
+}
+
+.if-desk-story-row:last-child {
+  border-bottom: none;
+}
+
+.if-desk-story-row__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.if-desk-story-row__kicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--if-accent);
+  text-transform: uppercase;
+}
+
+.if-desk-story-row__title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 0;
+  color: var(--if-ink);
+}
+
+.if-desk-story-row__title a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.if-desk-story-row:hover .if-desk-story-row__title a,
+.if-desk-story-row__title a:hover {
+  color: var(--if-navy);
+}
+
+.if-desk-story-row__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--if-muted);
+}
+
+.if-desk-story-row__thumb {
+  flex-shrink: 0;
+  width: 96px;
+  height: 68px;
+  overflow: hidden;
+  border-radius: var(--if-radius, 4px);
+  background: var(--if-bg-subtle, #e9ecef);
+}
+
+.if-desk-story-row__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.if-desk-story-row:hover .if-desk-story-row__img {
+  transform: scale(1.05);
+}
+
+/* Desk 03: Ekonomi 3-Column Financial Grid */
+.if-home-ekonomi {
+  margin-bottom: 64px;
+}
+
+.if-ekonomi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.if-ekonomi-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--if-surface, #fff);
+  border: 1px solid var(--if-border);
+  border-radius: var(--if-radius, 4px);
+  overflow: hidden;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.if-ekonomi-card:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  transform: translateY(-2px);
+}
+
+.if-ekonomi-card__desk-bar {
+  background: var(--if-ink);
+  color: #fff;
+  padding: 6px 14px;
+}
+
+.if-ekonomi-card__pillar {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--if-accent);
+}
+
+.if-ekonomi-card__thumb-wrap {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--if-bg-subtle, #e9ecef);
+  display: block;
+}
+
+.if-ekonomi-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.if-ekonomi-card:hover .if-ekonomi-card__img {
+  transform: scale(1.04);
+}
+
+.if-ekonomi-card__body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.if-ekonomi-card__kicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--if-accent);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.if-ekonomi-card__title {
+  font-family: var(--if-font-head);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0 0 10px;
+  color: var(--if-ink);
+}
+
+.if-ekonomi-card__title a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.if-ekonomi-card__title a:hover {
+  color: var(--if-navy);
+}
+
+.if-ekonomi-card__excerpt {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--if-body);
+  margin: 0 0 16px;
+  flex: 1;
+}
+
+.if-ekonomi-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--if-border);
+  padding-top: 12px;
+  font-size: 11px;
+  color: var(--if-muted);
+}
+
+/* Desk 07: Gaya Hidup & Pop Culture Grid */
+.if-home-gaya-hidup {
+  margin-bottom: 64px;
+}
+
+.if-gaya-hidup-grid {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.if-lifestyle-lead {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.if-lifestyle-lead__thumb-wrap {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--if-radius, 4px);
+  background: var(--if-bg-subtle, #e9ecef);
+  display: block;
+}
+
+.if-lifestyle-lead__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.if-lifestyle-lead:hover .if-lifestyle-lead__img {
+  transform: scale(1.03);
+}
+
+.if-lifestyle-lead__badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(18, 22, 25, 0.85);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 4px 10px;
+  border-radius: 2px;
+  backdrop-filter: blur(4px);
+}
+
+.if-lifestyle-lead__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.if-lifestyle-lead__kicker {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--if-accent);
+  text-transform: uppercase;
+}
+
+.if-lifestyle-lead__title {
+  font-family: var(--if-font-head);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 0;
+  color: var(--if-ink);
+}
+
+.if-lifestyle-lead__title a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.if-lifestyle-lead__title a:hover {
+  color: var(--if-navy);
+}
+
+.if-lifestyle-lead__excerpt {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--if-body);
+  margin: 0;
+}
+
+.if-lifestyle-lead__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--if-muted);
+}
+
+.if-lifestyle-side-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.if-lifestyle-side-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--if-border);
+}
+
+.if-lifestyle-side-card:first-child {
+  padding-top: 0;
+}
+
+.if-lifestyle-side-card:last-child {
+  border-bottom: none;
+}
+
+.if-lifestyle-side-card__thumb {
+  flex-shrink: 0;
+  width: 110px;
+  height: 80px;
+  border-radius: var(--if-radius, 4px);
+  overflow: hidden;
+  background: var(--if-bg-subtle, #e9ecef);
+}
+
+.if-lifestyle-side-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.if-lifestyle-side-card:hover .if-lifestyle-side-card__img {
+  transform: scale(1.05);
+}
+
+.if-lifestyle-side-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.if-lifestyle-side-card__kicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--if-accent);
+  text-transform: uppercase;
+}
+
+.if-lifestyle-side-card__title {
+  font-family: var(--if-font-head);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0;
+  color: var(--if-ink);
+}
+
+.if-lifestyle-side-card__title a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.if-lifestyle-side-card:hover .if-lifestyle-side-card__title a,
+.if-lifestyle-side-card__title a:hover {
+  color: var(--if-navy);
+}
+
+.if-lifestyle-side-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--if-muted);
+}
+
 /* B11: "Punya Waktu Berapa Lama?" */
 .if-home-b11 {
   padding: 0 0 72px;
@@ -4197,6 +4757,23 @@ hr {
   color: #64748B;
 }
 
+[data-theme="dark"] .if-ekonomi-card {
+  background: var(--if-surface);
+  border-color: var(--if-border);
+}
+
+[data-theme="dark"] .if-ekonomi-card__desk-bar {
+  background: #0F172A;
+}
+
+[data-theme="dark"] .if-desk-lead-card__thumb-wrap,
+[data-theme="dark"] .if-desk-story-row__thumb,
+[data-theme="dark"] .if-lifestyle-side-card__thumb,
+[data-theme="dark"] .if-lifestyle-lead__thumb-wrap,
+[data-theme="dark"] .if-ekonomi-card__thumb-wrap {
+  background: #1E293B;
+}
+
 /* ==========================================================================
    16. Responsive Layout & Breakpoints (1440px / 1024px / 768px / 390px)
    ========================================================================== */
@@ -4239,6 +4816,19 @@ hr {
   .if-match-grid,
   .if-durasi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .if-desks-dual-grid {
+    column-gap: 28px;
+  }
+
+  .if-ekonomi-grid {
+    gap: 18px;
+  }
+
+  .if-gaya-hidup-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
   }
 
   .if-article__body-grid {
@@ -4387,6 +4977,34 @@ hr {
   .if-widgets-grid {
     grid-template-columns: 1fr;
     gap: 36px;
+  }
+
+  /* Editorial Desks */
+  .if-desks-dual-grid {
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+
+  .if-desk-lead-card__title {
+    font-size: 22px;
+  }
+
+  .if-ekonomi-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .if-gaya-hidup-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .if-lifestyle-lead__title {
+    font-size: 24px;
+  }
+
+  .if-desk-header__subtopics {
+    display: none;
   }
 
   /* B10: Desk Data & AI */

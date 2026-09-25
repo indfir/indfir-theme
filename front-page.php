@@ -24,14 +24,40 @@ $is_first_page = ( 1 === $paged );
 		<!-- B6. Lead (8 cols) + 5 Hal Hari Ini (4 cols) -->
 		<?php get_template_part( 'template-parts/home/b6-lead' ); ?>
 
-		<!-- B7–B14 placeholder: will be rendered as each part is added -->
+		<!-- B7. Cerita Berlanjut (Timeline Tracker) -->
 		<?php get_template_part( 'template-parts/home/b7-cerita' ); ?>
+
+		<!-- B8. Sorotan Redaksi (4 Highlights) -->
 		<?php get_template_part( 'template-parts/home/b8-sorotan' ); ?>
+
+		<!-- Editorial Desks: 01 Berita & 02 Teknologi -->
+		<?php get_template_part( 'template-parts/home/desk-berita-teknologi' ); ?>
+
+		<!-- Editorial Desk: 03 Ekonomi (Financial & Market Desk) -->
+		<?php get_template_part( 'template-parts/home/desk-ekonomi' ); ?>
+
+		<!-- B9. Pasar, Jadwal & Data Widget -->
 		<?php get_template_part( 'template-parts/home/b9-widgets' ); ?>
+
+		<!-- B10. Editorial Desk: 06 Data & AI (Signature Navy Band) -->
 		<?php get_template_part( 'template-parts/home/b10-desk-data-ai' ); ?>
+
+		<!-- Editorial Desks: 05 Sains & 04 Olahraga -->
+		<?php get_template_part( 'template-parts/home/desk-sains-olahraga' ); ?>
+
+		<!-- Editorial Desk: 07 Gaya Hidup & Pop Culture -->
+		<?php get_template_part( 'template-parts/home/desk-gaya-hidup' ); ?>
+
+		<!-- B11. Filter Durasi Baca -->
 		<?php get_template_part( 'template-parts/home/b11-durasi-baca' ); ?>
+
+		<!-- B12. Cek Fakta & Populer 24 Jam -->
 		<?php get_template_part( 'template-parts/home/b12-cek-fakta' ); ?>
+
+		<!-- B13. Kuis Mingguan + Ikuti Indfir -->
 		<?php get_template_part( 'template-parts/home/b13-kuis-ikuti' ); ?>
+
+		<!-- B14. Transparansi & Pedoman AI -->
 		<?php get_template_part( 'template-parts/home/b14-transparansi' ); ?>
 
 	<?php endif; ?>
