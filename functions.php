@@ -198,6 +198,38 @@ function indfir_save_post_meta( $post_id, $post, $update ) {
 add_action( 'save_post', 'indfir_save_post_meta', 10, 3 );
 
 /**
+ * Register post meta & settings for WP REST API
+ */
+function indfir_register_post_meta() {
+	register_post_meta(
+		'post',
+		'ai_assisted',
+		array(
+			'show_in_rest'  => true,
+			'single'        => true,
+			'type'          => 'boolean',
+			'auth_callback' => function() {
+				return current_user_can( 'edit_posts' );
+			},
+		)
+	);
+
+	register_post_meta(
+		'post',
+		'reading_time',
+		array(
+			'show_in_rest'  => true,
+			'single'        => true,
+			'type'          => 'integer',
+			'auth_callback' => function() {
+				return current_user_can( 'edit_posts' );
+			},
+		)
+	);
+}
+add_action( 'init', 'indfir_register_post_meta' );
+
+/**
  * Helper to get reading time
  */
 function indfir_get_reading_time( $post_id = null ) {
