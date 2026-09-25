@@ -407,8 +407,8 @@ hr {
 
 .if-wordmark {
   font-family: var(--if-font-head);
-  font-size: 136px;
-  line-height: 0.8;
+  font-size: clamp(64px, 7.5vw, 108px);
+  line-height: 0.85;
   letter-spacing: -0.03em;
   color: var(--if-ink);
   display: inline-flex;
@@ -1080,18 +1080,18 @@ hr {
 
 .if-article__title {
   font-family: var(--if-font-head);
-  font-size: 76px;
-  line-height: 1;
-  letter-spacing: -0.02em;
+  font-size: clamp(34px, 3.4vw, 48px);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
   color: var(--if-ink);
-  margin: 0 0 20px;
+  margin: 0 0 16px;
 }
 
 .if-article__deck {
-  font-size: 23px;
-  line-height: 1.45;
+  font-size: 18px;
+  line-height: 1.55;
   color: var(--if-body);
-  margin: 0 0 28px;
+  margin: 0 0 24px;
 }
 
 .if-article__author-row {
@@ -1623,8 +1623,8 @@ hr {
 
 .if-cat-hero__number {
   font-family: var(--if-font-head);
-  font-size: 180px;
-  line-height: 0.8;
+  font-size: clamp(56px, 5.5vw, 88px);
+  line-height: 0.9;
   letter-spacing: -0.04em;
   color: var(--if-navy);
   flex-shrink: 0;
@@ -1643,9 +1643,9 @@ hr {
 
 .if-cat-hero__title {
   font-family: var(--if-font-head);
-  font-size: 96px;
-  line-height: 0.95;
-  letter-spacing: -0.03em;
+  font-size: clamp(38px, 3.8vw, 52px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
   margin: 0;
 }
 
@@ -2921,7 +2921,7 @@ hr {
    ========================================================================== */
 /* B6: Lead (8 cols) + 5 Hal Hari Ini (4 cols) */
 .if-home-b6 {
-  padding: 40px 0 64px;
+  padding: 32px 0 48px;
   border-bottom: 1px solid var(--if-line);
 }
 
@@ -2935,7 +2935,7 @@ hr {
   grid-column: span 8;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
 }
 
 .if-home-lead__kicker {
@@ -2946,9 +2946,9 @@ hr {
 
 .if-home-lead__title {
   font-family: var(--if-font-head);
-  font-size: 80px;
-  line-height: 0.98;
-  letter-spacing: -0.02em;
+  font-size: clamp(36px, 3.2vw, 46px);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
   margin: 0;
 }
 
@@ -2966,7 +2966,7 @@ hr {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   column-gap: var(--if-gap);
-  margin-top: 12px;
+  margin-top: 6px;
 }
 
 .if-home-lead__media {
@@ -2995,14 +2995,14 @@ hr {
   grid-column: span 3;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   border-top: 1px solid var(--if-ink);
-  padding-top: 16px;
+  padding-top: 14px;
 }
 
 .if-home-lead__excerpt {
-  font-size: 18px;
-  line-height: 1.5;
+  font-size: 15.5px;
+  line-height: 1.55;
   color: var(--if-body);
   margin: 0;
 }
@@ -4823,20 +4823,22 @@ hr {
     --if-pad-x: 32px;
   }
 
+  .if-wordmark,
   .if-masthead__title {
-    font-size: 96px;
+    font-size: 80px;
   }
 
   .if-home-lead__title {
-    font-size: 60px;
+    font-size: 38px;
+    line-height: 1.12;
   }
 
   .if-cat-hero__number {
-    font-size: 130px;
+    font-size: 72px;
   }
 
   .if-cat-hero__title {
-    font-size: 68px;
+    font-size: 42px;
   }
 
   .if-cat-lead-main__title {
@@ -4905,8 +4907,9 @@ hr {
     padding: 24px 0 16px;
   }
 
+  .if-wordmark,
   .if-masthead__title {
-    font-size: 64px;
+    font-size: 56px;
     letter-spacing: -0.02em;
   }
 
@@ -4983,8 +4986,8 @@ hr {
   }
 
   .if-home-lead__title {
-    font-size: 46px;
-    line-height: 1.02;
+    font-size: 30px;
+    line-height: 1.15;
   }
 
   /* B7: Cerita Berlanjut */
@@ -5119,12 +5122,12 @@ hr {
   }
 
   .if-cat-hero__number {
-    font-size: 96px;
+    font-size: 56px;
     line-height: 0.8;
   }
 
   .if-cat-hero__title {
-    font-size: 52px;
+    font-size: 34px;
   }
 
   .if-cat-lead-grid {
@@ -5191,7 +5194,12 @@ hr {
   }
 
   .if-article__title {
-    font-size: 46px;
+    font-size: 32px;
+    line-height: 1.15;
+  }
+
+  .if-article__deck {
+    font-size: 16.5px;
   }
 
   .if-article__body-grid {
@@ -5245,8 +5253,9 @@ hr {
   }
 
   /* Header & Masthead */
+  .if-wordmark,
   .if-masthead__title {
-    font-size: 36px;
+    font-size: 40px;
     letter-spacing: -0.03em;
   }
 
@@ -5265,8 +5274,8 @@ hr {
 
   /* B6 Lead on Mobile */
   .if-home-lead__title {
-    font-size: 36px;
-    line-height: 1.05;
+    font-size: 26px;
+    line-height: 1.2;
   }
 
   .if-home-lead__excerpt {
@@ -5311,8 +5320,8 @@ hr {
 
   /* Single Article on 390px */
   .if-article__title {
-    font-size: 36px;
-    line-height: 1.05;
+    font-size: 26px;
+    line-height: 1.2;
   }
 
   .if-article-content {
@@ -5331,11 +5340,11 @@ hr {
 
   /* Category Hero */
   .if-cat-hero__number {
-    font-size: 80px;
+    font-size: 44px;
   }
 
   .if-cat-hero__title {
-    font-size: 42px;
+    font-size: 28px;
   }
 
   .if-cat-lead-main__title {
