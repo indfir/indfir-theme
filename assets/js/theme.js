@@ -5,9 +5,21 @@
 (function() {
   'use strict';
 
-  // 1. Dark Mode Toggle
+  // 1. Dark Mode Toggle & Initialization
   var themeToggle = document.getElementById('if-theme-toggle');
   var compactThemeToggle = document.getElementById('if-compact-theme-toggle');
+
+  function initTheme() {
+    var savedTheme = localStorage.getItem('indfir_theme');
+    if (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.documentElement.classList.add('dark-mode');
+    } else if (savedTheme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.documentElement.classList.add('dark-mode');
+    }
+  }
+  initTheme();
 
   function toggleTheme() {
     var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
