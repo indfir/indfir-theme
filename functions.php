@@ -211,6 +211,66 @@ function indfir_get_reading_time( $post_id = null ) {
 }
 
 /**
+ * Helper to get editorial kicker (e.g., "02 TEKNOLOGI — ANALISIS")
+ */
+function indfir_get_post_kicker( $post_id = null ) {
+	$post_id = $post_id ? $post_id : get_the_ID();
+	if ( ! $post_id ) {
+		return '';
+	}
+
+	// 1. Check custom field 'kicker'
+	$custom = get_post_meta( $post_id, 'kicker', true );
+	if ( ! empty( $custom ) ) {
+		return strtoupper( trim( $custom ) );
+	}
+
+	// 2. Primary Category
+	$cat_id = 0;
+	if ( class_exists( 'WPSEO_Primary_Term' ) ) {
+		$wpseo = new WPSEO_Primary_Term( 'category', $post_id );
+		$primary = $wpseo->get_primary_term();
+		if ( $primary ) {
+			$cat_id = (int) $primary;
+		}
+	}
+	if ( ! $cat_id ) {
+		$cats = get_the_category( $post_id );
+		if ( ! empty( $cats ) ) {
+			$cat_id = $cats[0]->term_id;
+		}
+	}
+
+	$rubrik_cfg = indfir_get_rubrik_config();
+	$prefix = '';
+	if ( $cat_id ) {
+		$cat = get_category( $cat_id );
+		if ( $cat && ! is_wp_error( $cat ) ) {
+			$slug = $cat->slug;
+			if ( isset( $rubrik_cfg[ $slug ] ) ) {
+				$prefix = $rubrik_cfg[ $slug ]['number'] . ' ' . strtoupper( $rubrik_cfg[ $slug ]['name'] );
+			} else {
+				$prefix = '01 ' . strtoupper( $cat->name );
+			}
+		}
+	}
+
+	if ( empty( $prefix ) ) {
+		$prefix = '01 BERITA';
+	}
+
+	$tags = get_the_tags( $post_id );
+	if ( ! empty( $tags ) && ! is_wp_error( $tags ) ) {
+		$first_tag = reset( $tags );
+		if ( ! empty( $first_tag->name ) ) {
+			return $prefix . ' — ' . strtoupper( $first_tag->name );
+		}
+	}
+
+	return $prefix;
+}
+
+/**
  * 5. Indonesian Date & Relative Time Helpers
  */
 function indfir_date_id( $timestamp = null ) {
