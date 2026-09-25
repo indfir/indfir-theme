@@ -32,6 +32,10 @@ $is_first_page = ( 1 === $paged && empty( $_GET['topik'] ) );
 
 <main id="if-content" class="if-category-page <?php echo esc_attr( 'if-cat--' . $cat_slug ); ?>">
 
+	<?php if ( 'ekonomi' === $cat_slug ) : ?>
+		<?php get_template_part( 'template-parts/market-strip' ); ?>
+	<?php endif; ?>
+
 	<!-- A. Category Hero -->
 	<?php get_template_part( 'template-parts/category/hero', null, array( 'cat' => $current_cat, 'config' => $cat_config ) ); ?>
 

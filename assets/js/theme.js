@@ -195,7 +195,129 @@
     } catch (e) {}
   }
 
-  // Save last visit timestamp
+  // 9. Category: Kronologi Unread Marker
+  var kronologiContainer = document.getElementById('if-kronologi-container');
+  var kronologiFilter = document.getElementById('if-kronologi-unread-filter');
+  var prevVisitStr = localStorage.getItem('indfir_prev_visit') || localStorage.getItem('indfir_last_visit');
+  var prevVisitTime = prevVisitStr ? new Date(prevVisitStr).getTime() : 0;
+
+  if (kronologiContainer) {
+    var kronRows = kronologiContainer.querySelectorAll('.if-kronologi-row');
+    function applyKronologiStatus() {
+      var markUnread = kronologiFilter ? kronologiFilter.checked : true;
+      kronRows.forEach(function(row) {
+        var rowTs = parseInt(row.getAttribute('data-timestamp'), 10) * 1000;
+        if (markUnread && prevVisitTime && rowTs > prevVisitTime) {
+          row.classList.add('is-unread');
+          row.classList.remove('is-read');
+        } else {
+          row.classList.add('is-read');
+          row.classList.remove('is-unread');
+        }
+      });
+    }
+    applyKronologiStatus();
+    if (kronologiFilter) {
+      kronologiFilter.addEventListener('change', applyKronologiStatus);
+    }
+  }
+
+  // 10. Category: Data & AI Level Filter
+  var levelBtns = document.querySelectorAll('.if-level-btn');
+  var tutCards = document.querySelectorAll('.if-tutorial-card');
+  if (levelBtns.length && tutCards.length) {
+    levelBtns.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var targetLevel = this.getAttribute('data-level');
+        levelBtns.forEach(function(b) {
+          b.setAttribute('aria-pressed', 'false');
+          b.classList.remove('is-active');
+        });
+        this.setAttribute('aria-pressed', 'true');
+        this.classList.add('is-active');
+
+        tutCards.forEach(function(card) {
+          var cardLevel = card.getAttribute('data-level');
+          if (targetLevel === 'all' || cardLevel === targetLevel) {
+            card.style.display = '';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+  }
+
+  // 11. Category: Olahraga Tab Switcher
+  var sportTabs = document.querySelectorAll('.if-tab-btn');
+  sportTabs.forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      var group = this.closest('.if-tab-group');
+      if (group) {
+        group.querySelectorAll('.if-tab-btn').forEach(function(t) {
+          t.setAttribute('aria-selected', 'false');
+          t.classList.remove('is-active');
+        });
+        this.setAttribute('aria-selected', 'true');
+        this.classList.add('is-active');
+      }
+    });
+  });
+
+  // 12. Category: Gaya Hidup Calendar (.ics) Export
+  function generateAndDownloadICS(title, dateStr) {
+    var d = dateStr ? new Date(dateStr) : new Date();
+    var y = d.getUTCFullYear();
+    var m = String(d.getUTCMonth() + 1).padStart(2, '0');
+    var dt = String(d.getUTCDate()).padStart(2, '0');
+    var icsDate = y + m + dt;
+
+    var icsContent = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//indfir.com//Agenda 2026//ID',
+      'BEGIN:VEVENT',
+      'SUMMARY:' + title.replace(/,/g, '\\,'),
+      'DTSTART;VALUE=DATE:' + icsDate,
+      'DTEND;VALUE=DATE:' + icsDate,
+      'DESCRIPTION:Acara agenda dari indfir.com',
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ].join('\r\n');
+
+    var blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+    var link = document.createElement('a');
+    link.href = window.URL.createObjectURL(blob);
+    link.setAttribute('download', (title.substring(0, 20).replace(/[^a-z0-9]/gi, '_')) + '.ics');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  document.querySelectorAll('.if-btn-icon-ics').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      var title = this.getAttribute('data-title') || 'Agenda indfir';
+      var dateStr = this.getAttribute('data-date');
+      generateAndDownloadICS(title, dateStr);
+    });
+  });
+
+  var exportAllBtn = document.getElementById('if-export-all-ics-btn');
+  if (exportAllBtn) {
+    exportAllBtn.addEventListener('click', function() {
+      var firstItem = document.querySelector('.if-btn-icon-ics');
+      if (firstItem) {
+        firstItem.click();
+      }
+    });
+  }
+
+  // Save last visit timestamp (store previous visit first)
+  var currentLastVisit = localStorage.getItem('indfir_last_visit');
+  if (currentLastVisit) {
+    localStorage.setItem('indfir_prev_visit', currentLastVisit);
+  }
   var nowIso = new Date().toISOString();
   localStorage.setItem('indfir_last_visit', nowIso);
 
