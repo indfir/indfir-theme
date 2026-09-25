@@ -313,6 +313,129 @@
     });
   }
 
+  // 13. Homepage: "5 Hal Hari Ini" Audio Player
+  var briefAudioBtn = document.querySelector('.if-home-brief__audio-btn');
+  var briefAudioObj = null;
+  if (briefAudioBtn) {
+    briefAudioBtn.addEventListener('click', function() {
+      var audioSrc = this.getAttribute('data-audio-src');
+      if (!audioSrc) return;
+      if (!briefAudioObj) {
+        briefAudioObj = new Audio(audioSrc);
+        briefAudioObj.addEventListener('ended', function() {
+          briefAudioBtn.classList.remove('is-playing');
+          briefAudioBtn.querySelector('span').textContent = 'Dengar · 3 mnt';
+        });
+      }
+      if (briefAudioObj.paused) {
+        briefAudioObj.play();
+        briefAudioBtn.classList.add('is-playing');
+        briefAudioBtn.querySelector('span').textContent = 'Jeda Audio';
+      } else {
+        briefAudioObj.pause();
+        briefAudioBtn.classList.remove('is-playing');
+        briefAudioBtn.querySelector('span').textContent = 'Lanjut Putar';
+      }
+    });
+  }
+
+  // 14. Homepage: Reading Duration Tabs (B11)
+  var durasiTabs = document.querySelectorAll('.if-durasi-tab');
+  var durasiPanels = document.querySelectorAll('[data-duration-panel]');
+  if (durasiTabs.length && durasiPanels.length) {
+    durasiTabs.forEach(function(tab) {
+      tab.addEventListener('click', function() {
+        var duration = this.getAttribute('data-duration');
+        durasiTabs.forEach(function(t) {
+          t.setAttribute('aria-selected', 'false');
+          t.classList.remove('is-active');
+        });
+        this.setAttribute('aria-selected', 'true');
+        this.classList.add('is-active');
+
+        durasiPanels.forEach(function(panel) {
+          if (panel.getAttribute('data-duration-panel') === duration) {
+            panel.style.display = 'grid';
+            panel.classList.add('is-active');
+          } else {
+            panel.style.display = 'none';
+            panel.classList.remove('is-active');
+          }
+        });
+      });
+    });
+  }
+
+  // 15. Homepage: Weekly Quiz Stepper (B13)
+  var quizContainer = document.getElementById('if-weekly-quiz-container');
+  if (quizContainer) {
+    try {
+      var quizData = JSON.parse(quizContainer.getAttribute('data-quiz'));
+      if (quizData && quizData.questions && quizData.questions.length) {
+        var currentQIdx = 0;
+        var score = 0;
+        var stepLabel = document.getElementById('if-quiz-step-label');
+        var questionText = document.getElementById('if-quiz-question-text');
+        var optionsGroup = document.getElementById('if-quiz-options-group');
+        var actionBtn = document.getElementById('if-quiz-action-btn');
+        var progBars = document.getElementById('if-quiz-progress-bars');
+        var cardContent = document.getElementById('if-quiz-card-content');
+
+        actionBtn.addEventListener('click', function() {
+          var selectedRadio = optionsGroup.querySelector('input[type="radio"]:checked');
+          if (!selectedRadio && currentQIdx < quizData.questions.length) {
+            alert('Silakan pilih salah satu jawaban terlebih dahulu.');
+            return;
+          }
+
+          var selectedVal = parseInt(selectedRadio.value, 10);
+          if (selectedVal === quizData.questions[currentQIdx].answer) {
+            score++;
+          }
+
+          currentQIdx++;
+          if (currentQIdx < quizData.questions.length) {
+            // Render next question
+            stepLabel.textContent = 'KUIS MINGGUAN · ' + (currentQIdx + 1) + '/' + quizData.questions.length;
+            var nextQ = quizData.questions[currentQIdx];
+            questionText.textContent = nextQ.q;
+
+            // Render options
+            var optionsHtml = '';
+            nextQ.options.forEach(function(opt, optIdx) {
+              optionsHtml += '<label class="if-quiz-option">' +
+                '<input type="radio" name="if_quiz_radio" value="' + optIdx + '" class="if-quiz-radio">' +
+                '<span>' + opt + '</span>' +
+                '</label>';
+            });
+            optionsGroup.innerHTML = optionsHtml;
+
+            // Update progress segments
+            var segs = progBars.querySelectorAll('.if-quiz-seg');
+            segs.forEach(function(seg, sIdx) {
+              if (sIdx <= currentQIdx) {
+                seg.classList.add('is-active');
+              } else {
+                seg.classList.remove('is-active');
+              }
+            });
+          } else {
+            // Quiz Complete
+            stepLabel.textContent = 'KUIS SELESAI';
+            cardContent.innerHTML = '<div class="if-quiz-result">' +
+              '<h3 style="font-family: var(--if-font-head); font-size: 32px; margin: 12px 0 8px;">Skor Anda: ' + score + '/' + quizData.questions.length + '</h3>' +
+              '<p style="font-size: 16px; color: var(--if-body); line-height: 1.5; margin-bottom: 20px;">' +
+              (score >= 4 ? 'Luar biasa! Anda mengikuti berita minggu ini dengan sangat cermat.' : 'Bagus! Tetap pantau berita terbaru di indfir.com untuk kuis pekan depan.') +
+              '</p>' +
+              '<button type="button" class="if-btn if-btn--ink" onclick="window.location.reload();">Ulangi Kuis</button>' +
+              '</div>';
+            localStorage.setItem('if_quiz_done', quizData.week || 'done');
+          }
+        });
+      }
+    } catch (e) {}
+  }
+
   // Save last visit timestamp (store previous visit first)
   var currentLastVisit = localStorage.getItem('indfir_last_visit');
   if (currentLastVisit) {
