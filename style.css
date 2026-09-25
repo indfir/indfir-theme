@@ -1,0 +1,243 @@
+/*
+Theme Name: Indfir 2026
+Theme URI: https://indfir.com/
+Author: Indra Firdaus
+Author URI: https://indfir.com/
+Description: Tema editorial modern untuk Indfir.com — Redesign 2026. Menghadirkan tipografi Gloock, Schibsted Grotesk, dan Martian Mono dengan sistem token editorial lengkap, rubrik dinamis, dan modul data.
+Version: 2.0.0
+Requires at least: 6.0
+Tested up to: 6.8
+Requires PHP: 7.4
+License: GNU General Public License v2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: indfir-2026
+Tags: news, magazine, editorial, modern, clean, responsive, dark-mode
+*/
+
+/* ==========================================================================
+   1. Design Tokens & CSS Variables
+   ========================================================================== */
+:root {
+  /* Admin bar offset */
+  --if-admin-h: 0px;
+
+  /* Brand */
+  --if-navy:        #141E6E;
+  --if-navy-dark:   #0D1550;
+  --if-accent:      #E3A21C;   /* amber: sinyal (rubrik aktif, Terkini, underline link, angka) */
+  --if-accent-text: #A16207;   /* amber versi teks kecil di atas kertas (kontras >= 4.5:1) */
+  --if-hover:       #141E6E;
+
+  /* Kertas & tinta (light = default) */
+  --if-bg:          #F3EFE6;   /* kertas */
+  --if-bg-soft:     #EAE4D6;   /* band newsletter, ringkasan, "Baca berikutnya" */
+  --if-placeholder: #DCD4C2;   /* latar gambar saat loading */
+  --if-line:        #D9D1BF;   /* garis tipis */
+  --if-line-soft:   #E4DDD0;
+  --if-ink:         #16181F;   /* teks utama, garis tebal, footer */
+  --if-body:        #2A2B31;   /* teks paragraf / deck */
+  --if-muted:       #5F5E5A;   /* meta, tanggal, label (kontras ~5:1) */
+  --if-black:       #16181F;
+  --if-breaking:    #E11D48;
+
+  /* Band navy (Desk Data & AI) */
+  --if-on-navy:       #F3EFE6;
+  --if-on-navy-2:     #C9CDE6;
+  --if-on-navy-muted: #A9AFD6;
+  --if-navy-soft:     #222D8C;  /* placeholder gambar di band navy */
+
+  /* Rubrik kategori (01-07) */
+  --if-c-berita:    #C2410C;
+  --if-c-teknologi: #0369A1;
+  --if-c-ekonomi:   #0F766E;
+  --if-c-olahraga:  #15803D;
+  --if-c-sains:     #6D28D9;
+  --if-c-data:      #4338CA;
+  --if-c-gaya:      #BE185D;
+
+  /* Tipografi */
+  --if-font-head: 'Gloock', Georgia, 'Times New Roman', serif;
+  --if-font-body: 'Schibsted Grotesk', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --if-font-mono: 'Martian Mono', ui-monospace, Menlo, Consolas, monospace;
+
+  /* Layout */
+  --if-wrap:   1280px;
+  --if-gutter: 24px;
+  --if-gap:    24px;
+  --if-pad-x:  80px;
+  --if-radius: 0px;      /* sengaja tanpa radius */
+}
+
+body.admin-bar { --if-admin-h: 32px; }
+@media screen and (max-width: 782px) { body.admin-bar { --if-admin-h: 46px; } }
+@media screen and (max-width: 600px) { body.admin-bar { --if-admin-h: 0px; } }
+
+/* ==========================================================================
+   2. Reset & Base Typography
+   ========================================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--if-bg);
+  color: var(--if-body);
+  font-family: var(--if-font-body);
+  font-size: 16px;
+  line-height: 1.65;
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+a {
+  color: var(--if-ink);
+  text-decoration: none;
+  transition: color .18s ease;
+}
+
+a:hover {
+  color: var(--if-navy);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--if-accent);
+  text-underline-offset: 4px;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--if-font-head);
+  color: var(--if-ink);
+  line-height: 1.15;
+  margin: 0 0 .5em;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+ul, ol {
+  margin: 0 0 1em;
+  padding-left: 1.2em;
+}
+
+figure {
+  margin: 0 0 1.5em;
+}
+
+blockquote {
+  margin: 1.5em 0;
+  padding: .2em 0 .2em 24px;
+  border-left: 4px solid var(--if-accent);
+  font-family: var(--if-font-head);
+  font-size: 19px;
+  font-style: italic;
+  color: var(--if-ink);
+}
+
+code, pre {
+  font-family: var(--if-font-mono);
+  font-size: .9em;
+}
+
+pre {
+  background: var(--if-bg-soft);
+  padding: 18px;
+  overflow-x: auto;
+  border-left: 3px solid var(--if-line);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 1.5em;
+}
+
+th, td {
+  border: 1px solid var(--if-line);
+  padding: 10px 12px;
+  text-align: left;
+}
+
+th {
+  background: var(--if-bg-soft);
+  font-weight: 600;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--if-line);
+  margin: 2em 0;
+}
+
+/* Accessibility */
+.screen-reader-text {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link:focus {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 9999;
+  width: auto;
+  height: auto;
+  clip: auto;
+  background: #fff;
+  color: #000;
+  padding: 12px 20px;
+  font-weight: 600;
+  box-shadow: 0 2px 12px rgba(0,0,0,.3);
+}
+
+:focus-visible {
+  outline: 2px solid var(--if-accent);
+  outline-offset: 2px;
+}
+
+/* Common Layout Wrapper */
+.if-wrap {
+  width: 100%;
+  max-width: calc(var(--if-wrap, 1280px) + (var(--if-pad-x, 80px) * 2));
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--if-pad-x, 80px);
+  padding-right: var(--if-pad-x, 80px);
+  box-sizing: border-box;
+}
+
+/* Image Placeholders */
+.if-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: var(--if-placeholder);
+  color: var(--if-muted);
+  font-family: var(--if-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
