@@ -68,8 +68,33 @@ if ( ! empty( $lead_cats ) ) {
 			'link'  => get_permalink(),
 		);
 	}
-	wp_reset_postdata();
+wp_reset_postdata();
 }
+
+// 2. Query 2 Sub-Lead articles to balance layout height with "5 hal hari ini"
+$sub_lead_query = new WP_Query( array(
+	'posts_per_page'      => 2,
+	'post_status'         => 'publish',
+	'ignore_sticky_posts' => true,
+	'post__not_in'        => $indfir_shown_ids,
+) );
+$sub_lead_posts = array();
+while ( $sub_lead_query->have_posts() ) {
+	$sub_lead_query->the_post();
+	$sid = get_the_ID();
+	$indfir_shown_ids[] = $sid;
+	$sub_lead_posts[] = array(
+		'id'        => $sid,
+		'title'     => get_the_title(),
+		'link'      => get_permalink(),
+		'excerpt'   => get_the_excerpt(),
+		'date'      => indfir_human_time_id( get_the_time( 'U' ) ),
+		'read_time' => indfir_get_reading_time( $sid ),
+		'kicker'    => indfir_get_post_kicker( $sid ),
+		'thumb_id'  => get_post_thumbnail_id(),
+	);
+}
+wp_reset_postdata();
 
 // 2. Data for "5 hal hari ini"
 $daily_brief = get_option( 'if_daily_brief' );
@@ -156,6 +181,37 @@ if ( ! empty( $brief_data ) && ! empty( $brief_data['items'] ) ) {
 					<?php endif; ?>
 				</div>
 			</div>
+
+			<!-- Sub-Lead: 2 Laporan Terpilih Meja Redaksi -->
+			<?php if ( ! empty( $sub_lead_posts ) ) : ?>
+				<div class="if-home-lead__sub-strip">
+					<div class="if-home-lead__sub-header">
+						<span class="if-mono if-home-lead__sub-tag"><?php esc_html_e( 'LAPORAN TERPILIH', 'indfir-2026' ); ?></span>
+						<span class="if-home-lead__sub-rule" aria-hidden="true"></span>
+					</div>
+					<div class="if-home-lead__sub-grid">
+						<?php foreach ( $sub_lead_posts as $sub ) : ?>
+							<a href="<?php echo esc_url( $sub['link'] ); ?>" class="if-home-subcard">
+								<div class="if-home-subcard__thumb">
+									<?php if ( $sub['thumb_id'] ) : ?>
+										<?php echo wp_get_attachment_image( $sub['thumb_id'], 'medium', false, array( 'class' => 'if-home-subcard__img' ) ); ?>
+									<?php else : ?>
+										<div class="if-thumb-placeholder if-thumb-placeholder--sm"><?php esc_html_e( '[FOTO]', 'indfir-2026' ); ?></div>
+									<?php endif; ?>
+								</div>
+								<div class="if-home-subcard__body">
+									<span class="if-mono if-home-subcard__kicker"><?php echo esc_html( $sub['kicker'] ); ?></span>
+									<h4 class="if-home-subcard__title"><?php echo esc_html( $sub['title'] ); ?></h4>
+									<?php if ( ! empty( $sub['excerpt'] ) ) : ?>
+										<p class="if-home-subcard__excerpt"><?php echo esc_html( wp_trim_words( $sub['excerpt'], 10, '...' ) ); ?></p>
+									<?php endif; ?>
+									<span class="if-mono if-home-subcard__meta"><?php echo esc_html( $sub['date'] . ' · ' . $sub['read_time'] ); ?></span>
+								</div>
+							</a>
+						<?php endforeach; ?>
+					</div>
+				</div>
+			<?php endif; ?>
 		</article>
 
 		<!-- 5 Hal Hari Ini (4 Columns, Ink Background) -->

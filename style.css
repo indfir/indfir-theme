@@ -3045,6 +3045,149 @@ hr {
   text-decoration: underline;
 }
 
+/* Sub-Lead Stories Strip (Balances 8-col Lead with 4-col 5-Hal card) */
+.if-home-lead__sub-strip {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--if-line);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.if-home-lead__sub-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.if-home-lead__sub-tag {
+  font-family: var(--if-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--if-navy);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.if-home-lead__sub-rule {
+  flex-grow: 1;
+  height: 1px;
+  background: var(--if-line);
+}
+
+.if-home-lead__sub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.if-home-subcard {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  gap: 14px;
+  text-decoration: none;
+  color: var(--if-ink);
+  align-items: start;
+}
+
+.if-home-subcard__thumb {
+  width: 108px;
+  height: 81px;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--if-placeholder);
+  flex-shrink: 0;
+}
+
+.if-home-subcard__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .3s ease;
+}
+
+.if-home-subcard:hover .if-home-subcard__img {
+  transform: scale(1.05);
+}
+
+.if-thumb-placeholder--sm {
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: var(--if-muted);
+}
+
+.if-home-subcard__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.if-home-subcard__kicker {
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--if-navy);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.if-home-subcard__title {
+  font-family: var(--if-font-body);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--if-ink);
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.if-home-subcard:hover .if-home-subcard__title {
+  color: var(--if-navy);
+  text-decoration: underline;
+  text-decoration-color: var(--if-accent);
+}
+
+.if-home-subcard__excerpt {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--if-muted);
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.if-home-subcard__meta {
+  font-size: 9.5px;
+  color: var(--if-muted);
+}
+
+/* Dark mode overrides */
+[data-theme="dark"] .if-home-lead__sub-tag,
+[data-theme="dark"] .if-home-subcard__kicker {
+  color: var(--if-on-navy-muted);
+}
+
+[data-theme="dark"] .if-home-subcard__title {
+  color: var(--if-ink);
+}
+
+[data-theme="dark"] .if-home-subcard:hover .if-home-subcard__title {
+  color: var(--if-accent);
+}
+
 /* 5 Hal Hari Ini (Ink Card) */
 .if-home-brief {
   grid-column: span 4;
@@ -5280,6 +5423,11 @@ hr {
 
   .if-home-lead__excerpt {
     font-size: 16px;
+  }
+
+  .if-home-lead__sub-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
   }
 
   .if-home-brief {
