@@ -6640,6 +6640,7 @@ hr {
   color: var(--if-accent-text);
 }
 
+.if-crumbs .if-crumb-sep,
 .if-crumbs .breadcrumb-separator {
   color: var(--if-line);
   margin: 0 2px;
@@ -6649,4 +6650,13 @@ hr {
 
 [data-theme="dark"] .if-crumbs { color: var(--if-on-navy-muted); }
 [data-theme="dark"] .if-crumbs a:hover { color: var(--if-accent); }
+[data-theme="dark"] .if-crumbs .if-crumb-sep,
 [data-theme="dark"] .if-crumbs .breadcrumb-separator { color: rgba(255, 255, 255, 0.25); }
+
+/* Inside the rubrik hero the trail sits on navy or paper and keeps the hero's
+   own colour, so the slash stays the same tone as the crumb text instead of
+   picking up the brighter --if-line. Matches the previous hero look. */
+.if-cat-hero__breadcrumb .if-crumb-sep,
+.if-cat-hero__breadcrumb .breadcrumb-separator,
+[data-theme="dark"] .if-cat-hero__breadcrumb .if-crumb-sep,
+[data-theme="dark"] .if-cat-hero__breadcrumb .breadcrumb-separator { color: inherit; }

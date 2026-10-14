@@ -52,6 +52,19 @@ function indfir_breadcrumb_links( $links ) {
 		$links[0]['text'] = 'Beranda';
 	}
 
+	// Yoast's own labels for these two contexts are English too.
+	$last = count( $links ) - 1;
+	if ( $last > 0 ) {
+		if ( is_search() ) {
+			$links[ $last ]['text'] = sprintf(
+				'Hasil pencarian untuk “%s”',
+				wp_strip_all_tags( get_search_query() )
+			);
+		} elseif ( is_404() ) {
+			$links[ $last ]['text'] = 'Halaman tidak ditemukan';
+		}
+	}
+
 	if ( ! is_singular( 'post' ) || count( $links ) < 2 ) {
 		return $links;
 	}
@@ -109,10 +122,13 @@ add_filter( 'wpseo_breadcrumb_links', 'indfir_breadcrumb_links' );
 /**
  * Match the theme's slash separator.
  *
+ * Returned as markup so the slash can be dimmed independently of the crumb
+ * text; Yoast outputs this filter's value unescaped (verified on the live page).
+ *
  * @return string
  */
 function indfir_breadcrumb_separator() {
-	return ' / ';
+	return '<span class="if-crumb-sep">/</span>';
 }
 add_filter( 'wpseo_breadcrumb_separator', 'indfir_breadcrumb_separator' );
 

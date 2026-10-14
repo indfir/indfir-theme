@@ -23,11 +23,11 @@ $total_pages = $wp_query->max_num_pages ? $wp_query->max_num_pages : 1;
 <section class="if-cat-hero <?php echo $dark_hero ? 'if-cat-hero--dark' : ''; ?>" aria-label="<?php esc_attr_e( 'Rubrik Hero', 'indfir-2026' ); ?>">
 	<div class="if-wrap">
 		<!-- Breadcrumb -->
-		<div class="if-cat-hero__breadcrumb">
-			<a href="<?php echo esc_url( home_url( '/' ) ); ?>">00 BERANDA</a>
-			<span class="if-cat-hero__sep">/</span>
-			<span><?php echo esc_html( $number . ' ' . strtoupper( $name ) ); ?></span>
-		</div>
+		<?php
+		// Yoast builds the trail (and the BreadcrumbList schema) so the visible
+		// crumb and the structured data can never drift apart.
+		indfir_breadcrumbs( array( 'class' => 'if-cat-hero__breadcrumb' ) );
+		?>
 
 		<!-- Main Hero Display -->
 		<div class="if-cat-hero__main">
