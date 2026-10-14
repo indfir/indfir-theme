@@ -12,6 +12,7 @@ get_header();
 
 <main id="if-content" class="if-archive-page">
 	<div class="if-wrap" style="padding-top: 48px; padding-bottom: 72px;">
+		<?php indfir_breadcrumbs(); ?>
 		<div class="if-section-header">
 			<span class="if-mono if-cat-module__kicker"><?php esc_html_e( 'ARSIP', 'indfir-2026' ); ?></span>
 			<h1 class="if-section-header__title" style="font-size: 52px; margin-top: 8px;">

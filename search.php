@@ -15,6 +15,7 @@ $total_results = $wp_query->found_posts;
 
 <main id="if-content" class="if-search-results">
 	<div class="if-wrap" style="padding-top: 48px; padding-bottom: 72px;">
+		<?php indfir_breadcrumbs(); ?>
 		<div class="if-section-header">
 			<span class="if-mono if-cat-module__kicker"><?php esc_html_e( 'PENCARIAN', 'indfir-2026' ); ?></span>
 			<h1 class="if-section-header__title" style="font-size: 44px; margin-top: 8px;">

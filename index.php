@@ -12,6 +12,7 @@ get_header();
 
 <main id="if-content" class="if-archive-page">
 	<div class="if-wrap" style="padding-top: 48px; padding-bottom: 72px;">
+		<?php indfir_breadcrumbs(); ?>
 		<div class="if-section-header">
 			<h1 class="if-section-header__title"><?php esc_html_e( 'Arsip Berita', 'indfir-2026' ); ?></h1>
 			<div class="if-section-header__line" aria-hidden="true"></div>

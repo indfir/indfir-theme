@@ -11,6 +11,9 @@ define( 'INDFIR_VERSION', '2.3.1' );
 define( 'INDFIR_DIR', get_template_directory() );
 define( 'INDFIR_URI', get_template_directory_uri() );
 
+// Breadcrumbs (Yoast-driven trail + theme styling).
+require_once INDFIR_DIR . '/inc/breadcrumbs.php';
+
 /**
  * 1. Category & Rubrik Configuration (01 - 07)
  */

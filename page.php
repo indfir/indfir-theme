@@ -12,6 +12,7 @@ get_header();
 
 <main id="if-content" class="if-page">
 	<div class="if-wrap" style="padding-top: 56px; padding-bottom: 80px;">
+		<?php indfir_breadcrumbs(); ?>
 		<article class="if-article">
 			<header class="if-article__header" style="max-width: 800px; margin-bottom: 40px;">
 				<span class="if-mono if-article__kicker"><?php esc_html_e( 'HALAMAN', 'indfir-2026' ); ?></span>

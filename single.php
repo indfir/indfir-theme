@@ -28,6 +28,9 @@ while ( have_posts() ) :
 	?>
 
 	<main id="if-content" class="if-article">
+		<div class="if-wrap if-crumbs-wrap">
+			<?php indfir_breadcrumbs(); ?>
+		</div>
 		<article id="post-<?php the_ID(); ?>" <?php post_class( 'if-article__entry' ); ?>>
 
 			<!-- 1. Article Header Block (Cols 3–10) -->

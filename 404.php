@@ -12,6 +12,7 @@ get_header();
 
 <main id="if-content" class="if-404-page">
 	<div class="if-wrap" style="padding: 72px 0 96px; max-width: 800px;">
+		<?php indfir_breadcrumbs(); ?>
 		<span class="if-mono" style="font-size: 11px; letter-spacing: 0.08em; color: var(--if-navy); font-weight: 600;">
 			<?php esc_html_e( 'KESALAHAN 404', 'indfir-2026' ); ?>
 		</span>
