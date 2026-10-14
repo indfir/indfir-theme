@@ -34,6 +34,7 @@ $is_first_page = ( 1 === $paged && empty( $_GET['topik'] ) );
 
 	<?php if ( 'ekonomi' === $cat_slug ) : ?>
 		<?php get_template_part( 'template-parts/market-strip' ); ?>
+		<?php get_template_part( 'template-parts/market-charts' ); ?>
 	<?php endif; ?>
 
 	<!-- A. Category Hero -->

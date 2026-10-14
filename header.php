@@ -50,7 +50,7 @@ defined( 'ABSPATH' ) || exit;
 				?>
 				<span class="if-utilbar__sep" aria-hidden="true"></span>
 				<div class="if-mini-market" aria-label="<?php esc_attr_e( 'Ringkasan Pasar', 'indfir-2026' ); ?>">
-					<?php foreach ( array_slice( $market['items'], 0, 4 ) as $m_item ) : ?>
+					<?php foreach ( array_slice( $market['items'], 0, 3 ) as $m_item ) : ?>
 						<span class="if-mini-market__item">
 							<span class="if-mini-market__sym"><?php echo esc_html( $m_item['symbol'] ); ?></span>
 							<span class="if-mini-market__val"><?php echo esc_html( $m_item['value'] ); ?></span>
