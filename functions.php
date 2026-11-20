@@ -7,12 +7,13 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'INDFIR_VERSION', '2.3.1' );
+define( 'INDFIR_VERSION', '2.3.2' );
 define( 'INDFIR_DIR', get_template_directory() );
 define( 'INDFIR_URI', get_template_directory_uri() );
 
 // Breadcrumbs (Yoast-driven trail + theme styling).
 require_once INDFIR_DIR . '/inc/breadcrumbs.php';
+require_once INDFIR_DIR . '/inc/market-binance.php';
 
 /**
  * 1. Category & Rubrik Configuration (01 - 07)
@@ -1228,7 +1229,7 @@ function indfir_render_gf_chart_svg( $chart_id, $timeframe_data, $width = 540, $
 	$num_points = count( $points );
 	$coords     = array();
 	$baseline_y = $top_pad + $chart_h;
-	$is_1d      = ( ! empty( $timeframe_data['x_ticks'] ) && in_array( '16.00', $timeframe_data['x_ticks'], true ) );
+	$is_1d      = ( empty( $timeframe_data['index_x'] ) && ! empty( $timeframe_data['x_ticks'] ) && in_array( '16.00', $timeframe_data['x_ticks'], true ) );
 
 	foreach ( $points as $i => $pt ) {
 		if ( $is_1d && ! empty( $pt['t'] ) && ( strpos( $pt['t'], '.' ) !== false || strpos( $pt['t'], ':' ) !== false ) ) {

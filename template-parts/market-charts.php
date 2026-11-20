@@ -1,6 +1,6 @@
 <?php
 /**
- * Market Charts Template Part (IHSG & USD/IDR).
+ * Market Charts Template Part (IHSG, USD/IDR, XAU/USD, BTC/USD).
  * Conforms to Indfir.com editorial design system with real-time market data.
  * Used in Category Ekonomi.
  *
@@ -11,13 +11,11 @@ defined( 'ABSPATH' ) || exit;
 
 $market_data = indfir_get_market_data();
 if ( empty( $market_data ) || empty( $market_data['items'] ) ) {
-	return;
+	$market_data = array( 'items' => array() );
 }
 
 $last_updated = isset( $market_data['timestamp'] ) ? $market_data['timestamp'] : current_time( 'timestamp' );
-if ( ( current_time( 'timestamp' ) - $last_updated ) > 86400 ) {
-	return;
-}
+$market_fresh = ( current_time( 'timestamp' ) - $last_updated ) <= 86400;
 
 $ihsg_item   = null;
 $usdidr_item = null;
@@ -31,26 +29,47 @@ foreach ( $market_data['items'] as $item ) {
 	}
 }
 
-if ( ! $ihsg_item || ! $usdidr_item ) {
-	return;
-}
-
-$cards = array(
-	'ihsg'   => array(
+$cards = array();
+if ( $market_fresh && $ihsg_item && $usdidr_item ) {
+	$cards['ihsg']   = array(
 		'id'         => 'ihsg',
 		'item'       => $ihsg_item,
 		'title'      => 'IHSG',
 		'subtitle'   => ! empty( $ihsg_item['ticker'] ) ? $ihsg_item['ticker'] : 'IDX: COMPOSITE',
 		'timeframes' => indfir_get_chart_timeframes( $ihsg_item ),
-	),
-	'usdidr' => array(
+		'decimals'   => 2,
+	);
+	$cards['usdidr'] = array(
 		'id'         => 'usdidr',
 		'item'       => $usdidr_item,
 		'title'      => 'USD / IDR',
 		'subtitle'   => ! empty( $usdidr_item['ticker'] ) ? $usdidr_item['ticker'] : 'CURRENCY: USDIDR',
 		'timeframes' => indfir_get_chart_timeframes( $usdidr_item ),
-	),
+		'decimals'   => 0,
+	);
+}
+
+$binance_cards = array(
+	'xauusd' => array( 'PAXGUSDT', 'XAU / USD', 'GOLD SPOT · VIA PAXG' ),
+	'btcusd' => array( 'BTCUSDT', 'BTC / USD', 'CRYPTO: BTCUSDT' ),
 );
+foreach ( $binance_cards as $card_id => $bc ) {
+	$bn = indfir_get_binance_card( $bc[0] );
+	if ( $bn ) {
+		$cards[ $card_id ] = array(
+			'id'         => $card_id,
+			'item'       => $bn['item'],
+			'title'      => $bc[1],
+			'subtitle'   => $bc[2],
+			'timeframes' => $bn['timeframes'],
+			'decimals'   => 2,
+		);
+	}
+}
+
+if ( empty( $cards ) ) {
+	return;
+}
 ?>
 
 <section class="if-cat-charts" aria-label="<?php esc_attr_e( 'Market Charts', 'indfir-2026' ); ?>">
@@ -63,7 +82,7 @@ $cards = array(
 			$time_display = ! empty( $c_item['time_str'] ) ? $c_item['time_str'] : wp_date( 'j M, H.i', current_time( 'timestamp' ) ) . ' WIB';
 			$svg_markup   = indfir_render_gf_chart_svg( $card['id'], $c_1d, 540, 200 );
 		?>
-		<article class="if-cat-chart-card js-cat-chart-card js-gf-card" data-symbol="<?php echo esc_attr( $card['id'] ); ?>" data-price="<?php echo esc_attr( $c_item['value'] ); ?>" data-change="<?php echo esc_attr( $c_item['change'] ); ?>" data-up="<?php echo $is_up ? '1' : '0'; ?>">
+		<article class="if-cat-chart-card js-cat-chart-card js-gf-card" data-symbol="<?php echo esc_attr( $card['id'] ); ?>" data-decimals="<?php echo esc_attr( $card['decimals'] ); ?>" data-price="<?php echo esc_attr( $c_item['value'] ); ?>" data-change="<?php echo esc_attr( $c_item['change'] ); ?>" data-up="<?php echo $is_up ? '1' : '0'; ?>">
 			<!-- Header: Symbol + Subtitle on Left, Change Badge on Right -->
 			<div class="if-cat-chart-card__top">
 				<div class="if-cat-chart-card__title-group">

@@ -498,7 +498,8 @@
       if (!timeframesData) return;
 
       var symbol = card.getAttribute('data-symbol') || '';
-      var isIhsg = (symbol === 'ihsg');
+      var decAttr = card.getAttribute('data-decimals');
+      var isIhsg = decAttr !== null ? (decAttr === '2') : (symbol === 'ihsg');
 
       var priceEl = card.querySelector('.js-gf-price');
       var pillEl = card.querySelector('.js-gf-pill');
@@ -598,7 +599,7 @@
         // 3. Compute Coordinates (time-based for 1D, index-based for historical)
         currentCoords = [];
         var numPoints = tf.points.length;
-        var is1D = (currentTfKey === '1D');
+        var is1D = (currentTfKey === '1D' && !tf.index_x);
 
         tf.points.forEach(function(pt, pIdx) {
           var px;
