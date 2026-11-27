@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'INDFIR_VERSION', '2.3.7' );
+define( 'INDFIR_VERSION', '2.3.8' );
 define( 'INDFIR_DIR', get_template_directory() );
 define( 'INDFIR_URI', get_template_directory_uri() );
 
@@ -377,6 +377,28 @@ function indfir_auto_purge_lscache_on_version_bump() {
 	}
 }
 add_action( 'init', 'indfir_auto_purge_lscache_on_version_bump', 99 );
+
+/**
+ * 3g. Clean 301 redirects for legacy deleted category URLs reported in GSC 404s.
+ */
+function indfir_legacy_category_redirects() {
+	if ( is_admin() || ! is_404() ) {
+		return;
+	}
+	$req = isset( $_SERVER['REQUEST_URI'] ) ? wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_PATH ) : '';
+	if ( ! $req ) {
+		return;
+	}
+	if ( preg_match( '#^/category/general(?:/.*)?$#i', $req ) ) {
+		wp_safe_redirect( home_url( '/category/berita/' ), 301 );
+		exit;
+	}
+	if ( preg_match( '#^/page/\d+/category/food(?:/.*)?$#i', $req ) ) {
+		wp_safe_redirect( home_url( '/category/gaya-hidup/' ), 301 );
+		exit;
+	}
+}
+add_action( 'template_redirect', 'indfir_legacy_category_redirects', 5 );
 
 /**
  * 4. Post Meta & Reading Time Calculation
