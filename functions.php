@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'INDFIR_VERSION', '2.3.4' );
+define( 'INDFIR_VERSION', '2.3.5' );
 define( 'INDFIR_DIR', get_template_directory() );
 define( 'INDFIR_URI', get_template_directory_uri() );
 
@@ -153,25 +153,32 @@ function indfir_scripts() {
 		null
 	);
 
-	// Split & minified main stylesheet (homepage vs inner pages) to reduce unused & unminified CSS
+	// Split & minified main stylesheet:
+	// - Homepage page 1: inline home-bundle.min.css (~9.5 KiB gzip) in <head> for 0 ms render-blocking CSS
+	// - Inner pages: enqueue inner-bundle.min.css
 	$paged      = max( 1, (int) get_query_var( 'page' ), (int) get_query_var( 'paged' ) );
 	$is_home_p1 = ( is_front_page() || is_home() ) && ( 1 === $paged );
-	$bundle_rel = $is_home_p1 ? '/assets/css/home-bundle.min.css' : '/assets/css/inner-bundle.min.css';
+	$home_file  = INDFIR_DIR . '/assets/css/home-bundle.min.css';
+	$inner_file = INDFIR_DIR . '/assets/css/inner-bundle.min.css';
 
-	if ( file_exists( INDFIR_DIR . $bundle_rel ) ) {
-		$style_uri = INDFIR_URI . $bundle_rel;
-		$style_ver = INDFIR_VERSION . '.' . filemtime( INDFIR_DIR . $bundle_rel );
+	if ( $is_home_p1 && file_exists( $home_file ) ) {
+		// Inlined via indfir_inline_home_css() in wp_head (priority 5) to eliminate render-blocking CSS RTT.
+	} elseif ( file_exists( $inner_file ) ) {
+		wp_enqueue_style(
+			'indfir-style',
+			INDFIR_URI . '/assets/css/inner-bundle.min.css',
+			array(),
+			INDFIR_VERSION . '.' . filemtime( $inner_file )
+		);
 	} else {
-		$style_uri = get_stylesheet_uri();
 		$style_ver = INDFIR_VERSION . '.' . ( file_exists( INDFIR_DIR . '/style.css' ) ? filemtime( INDFIR_DIR . '/style.css' ) : time() );
+		wp_enqueue_style(
+			'indfir-style',
+			get_stylesheet_uri(),
+			array(),
+			$style_ver
+		);
 	}
-
-	wp_enqueue_style(
-		'indfir-style',
-		$style_uri,
-		array(),
-		$style_ver
-	);
 
 	// Theme scripts (vanilla JS, deferred)
 	$js_ver = INDFIR_VERSION . '.' . ( file_exists( INDFIR_DIR . '/assets/js/theme.js' ) ? filemtime( INDFIR_DIR . '/assets/js/theme.js' ) : time() );
@@ -207,13 +214,28 @@ function indfir_scripts() {
 add_action( 'wp_enqueue_scripts', 'indfir_scripts' );
 
 /**
- * 3a. Preconnect to Google Fonts early in <head>
+ * 3a. Preconnect to Google Fonts early in <head> & inline minified homepage CSS (0 ms render-blocking)
  */
 function indfir_resource_hints() {
 	echo '<link rel="preconnect" href="https://fonts.googleapis.com">' . "\n";
 	echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' . "\n";
 }
 add_action( 'wp_head', 'indfir_resource_hints', 1 );
+
+function indfir_inline_home_css() {
+	$paged = max( 1, (int) get_query_var( 'page' ), (int) get_query_var( 'paged' ) );
+	if ( ! ( is_front_page() || is_home() ) || 1 !== $paged ) {
+		return;
+	}
+	$home_file = INDFIR_DIR . '/assets/css/home-bundle.min.css';
+	if ( file_exists( $home_file ) ) {
+		$css = file_get_contents( $home_file );
+		if ( $css ) {
+			echo '<style id="indfir-style-inline-css">' . $css . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		}
+	}
+}
+add_action( 'wp_head', 'indfir_inline_home_css', 5 );
 
 /**
  * 3b. Load Google Fonts asynchronously (non-render-blocking, low priority) with noscript fallback
@@ -302,10 +324,11 @@ function indfir_delay_third_party_rewrite( $html ) {
 		return $html;
 	}
 
-	$delayed = 0;
+	$delayed  = 0;
 	$patterns = array(
 		'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js',
 		'www.googletagmanager.com/gtag/js',
+		'www.googletagmanager.com/gtm.js',
 		'accounts.google.com/gsi/client',
 		'data-siwg-config',
 	);
@@ -317,7 +340,7 @@ function indfir_delay_third_party_rewrite( $html ) {
 			$body  = $m[2];
 			$match = false;
 			foreach ( $patterns as $p ) {
-				if ( stripos( $attrs, $p ) !== false ) {
+				if ( stripos( $attrs, $p ) !== false || stripos( $body, $p ) !== false ) {
 					$match = true;
 					break;
 				}
