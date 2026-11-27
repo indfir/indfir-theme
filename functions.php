@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'INDFIR_VERSION', '2.3.8' );
+define( 'INDFIR_VERSION', '2.3.9' );
 define( 'INDFIR_DIR', get_template_directory() );
 define( 'INDFIR_URI', get_template_directory_uri() );
 
@@ -399,6 +399,100 @@ function indfir_legacy_category_redirects() {
 	}
 }
 add_action( 'template_redirect', 'indfir_legacy_category_redirects', 5 );
+
+/**
+ * 3h. Crawl-budget protection: noindex & exclude stale ephemeral news posts
+ * (categories 'olahraga' & 'berita' older than 14 days, unless also in an evergreen category).
+ * Pages remain 200 OK for readers (zero 404s) while focusing Googlebot on evergreen content.
+ */
+function indfir_is_stale_ephemeral_post( $post_id ) {
+	if ( ! $post_id || 'post' !== get_post_type( $post_id ) ) {
+		return false;
+	}
+	$post_time = (int) get_post_time( 'U', true, $post_id );
+	if ( ! $post_time || ( time() - $post_time ) < ( 14 * DAY_IN_SECONDS ) ) {
+		return false;
+	}
+	$cats = wp_get_post_categories( $post_id, array( 'fields' => 'slugs' ) );
+	if ( empty( $cats ) || is_wp_error( $cats ) ) {
+		return false;
+	}
+	$ephemeral = array( 'olahraga', 'berita' );
+	$evergreen = array( 'ekonomi', 'teknologi', 'astronomi', 'data-ai', 'sains', 'gaya-hidup' );
+	if ( array_intersect( $cats, $evergreen ) ) {
+		return false;
+	}
+	return ! empty( array_intersect( $cats, $ephemeral ) );
+}
+
+function indfir_noindex_stale_ephemeral_posts( $robots ) {
+	if ( is_singular( 'post' ) && indfir_is_stale_ephemeral_post( get_queried_object_id() ) ) {
+		return 'noindex, follow';
+	}
+	return $robots;
+}
+add_filter( 'wpseo_robots', 'indfir_noindex_stale_ephemeral_posts', 20 );
+
+function indfir_exclude_stale_from_sitemap( $excluded_ids ) {
+	$cached = get_transient( 'indfir_stale_sitemap_exclude_ids' );
+	if ( false === $cached ) {
+		$eph_ids = array();
+		foreach ( array( 'olahraga', 'berita' ) as $slug ) {
+			$term = get_category_by_slug( $slug );
+			if ( $term ) {
+				$eph_ids[] = (int) $term->term_id;
+			}
+		}
+		$evg_ids = array();
+		foreach ( array( 'ekonomi', 'teknologi', 'astronomi', 'data-ai', 'sains', 'gaya-hidup' ) as $slug ) {
+			$term = get_category_by_slug( $slug );
+			if ( $term ) {
+				$evg_ids[] = (int) $term->term_id;
+			}
+		}
+		$cached = array();
+		if ( ! empty( $eph_ids ) ) {
+			$tax_query = array(
+				array(
+					'taxonomy' => 'category',
+					'field'    => 'term_id',
+					'terms'    => $eph_ids,
+					'operator' => 'IN',
+				),
+			);
+			if ( ! empty( $evg_ids ) ) {
+				$tax_query[] = array(
+					'taxonomy' => 'category',
+					'field'    => 'term_id',
+					'terms'    => $evg_ids,
+					'operator' => 'NOT IN',
+				);
+			}
+			$q = new WP_Query(
+				array(
+					'post_type'      => 'post',
+					'post_status'    => 'publish',
+					'posts_per_page' => -1,
+					'fields'         => 'ids',
+					'no_found_rows'  => true,
+					'date_query'     => array(
+						array(
+							'before' => '14 days ago',
+						),
+					),
+					'tax_query'      => $tax_query,
+				)
+			);
+			$cached = array_map( 'intval', $q->posts );
+		}
+		set_transient( 'indfir_stale_sitemap_exclude_ids', $cached, 6 * HOUR_IN_SECONDS );
+	}
+	if ( ! is_array( $excluded_ids ) ) {
+		$excluded_ids = array();
+	}
+	return array_merge( $excluded_ids, $cached );
+}
+add_filter( 'wpseo_exclude_from_sitemap_by_post_ids', 'indfir_exclude_stale_from_sitemap', 20 );
 
 /**
  * 4. Post Meta & Reading Time Calculation
