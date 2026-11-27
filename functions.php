@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'INDFIR_VERSION', '2.3.11' );
+define( 'INDFIR_VERSION', '2.3.12' );
 define( 'INDFIR_DIR', get_template_directory() );
 define( 'INDFIR_URI', get_template_directory_uri() );
 
@@ -530,26 +530,7 @@ function indfir_query_topik_posts( $topik, $cat_id = 0, $paged = 1, $per_page = 
 		$base['post__not_in'] = array_map( 'intval', $exclude_ids );
 	}
 
-	// 1. Try mapped category or exact category/tag slug
-	$tax_clauses = array(
-		'relation' => 'OR',
-		array(
-			'taxonomy' => 'category',
-			'field'    => 'slug',
-			'terms'    => array_merge( array( $slug ), $mapped_cats ),
-		),
-		array(
-			'taxonomy' => 'post_tag',
-			'field'    => 'slug',
-			'terms'    => $slug,
-		),
-	);
-	$q = new WP_Query( array_merge( $base, array( 'tax_query' => $tax_clauses ) ) );
-	if ( $q->have_posts() ) {
-		return $q;
-	}
-
-	// 2. Fallback: keyword search within current category (plus astronomi when browsing sains)
+	// Scope categories: current category (plus astronomi when browsing sains)
 	$scope_cats = array();
 	if ( $cat_id ) {
 		$scope_cats[] = (int) $cat_id;
@@ -559,6 +540,33 @@ function indfir_query_topik_posts( $topik, $cat_id = 0, $paged = 1, $per_page = 
 			$scope_cats[] = (int) $astro_cat->term_id;
 		}
 	}
+
+	// 1. Try mapped category first (e.g. antariksa -> astronomi), or tag scoped to current category
+	if ( ! empty( $mapped_cats ) ) {
+		$q = new WP_Query( array_merge( $base, array(
+			'tax_query' => array(
+				array(
+					'taxonomy' => 'category',
+					'field'    => 'slug',
+					'terms'    => $mapped_cats,
+				),
+			),
+		) ) );
+		if ( $q->have_posts() ) {
+			return $q;
+		}
+	}
+
+	$tag_args = array_merge( $base, array( 'tag' => $slug ) );
+	if ( ! empty( $scope_cats ) ) {
+		$tag_args['category__in'] = $scope_cats;
+	}
+	$q = new WP_Query( $tag_args );
+	if ( $q->have_posts() ) {
+		return $q;
+	}
+
+	// 2. Fallback: keyword search within current category (plus astronomi when browsing sains)
 
 	foreach ( $keywords as $kw ) {
 		$args_s = array_merge( $base, array( 's' => $kw ) );
