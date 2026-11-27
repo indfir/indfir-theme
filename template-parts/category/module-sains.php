@@ -95,7 +95,7 @@ wp_reset_postdata();
 						<?php echo $seri_post ? esc_html( $seri_post->post_title ) : esc_html__( 'Belajar Astronomi: Tata Surya 3D & Peta Teleskop', 'indfir-2026' ); ?>
 					</h3>
 					<p class="if-seri-box__desc">
-						<?php echo $seri_post && ! empty( $seri_post->post_excerpt ) ? esc_html( $seri_post->post_excerpt ) : esc_html__( 'Jelajahi simulasi Tata Surya 3D, peta observatorium teleskop dunia, dan statistik penemuan kosmos secara interaktif.', 'indfir-2026' ); ?>
+						<?php echo $seri_post && ! empty( $seri_post->post_excerpt ) ? esc_html( $seri_post->post_excerpt ) : esc_html__( 'Jelajahi simulasi Tata Surya 3D, peta observatorium teleskop dunia, dan panduan astronomi secara interaktif.', 'indfir-2026' ); ?>
 					</p>
 				</div>
 				<a href="<?php echo $seri_post ? esc_url( get_permalink( $seri_post ) ) : esc_url( home_url( '/belajar-astronomi/' ) ); ?>" class="if-btn if-btn--ink if-seri-box__btn">

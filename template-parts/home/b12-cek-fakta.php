@@ -37,13 +37,13 @@ $interactive_tools = array(
 		'link'   => home_url( '/calendar/' ),
 	),
 	array(
-		'label'  => 'DATA SAINS',
-		'badge'  => 'STATISTIK',
-		'title'  => 'Statistik Penemuan Kosmos',
-		'desc'   => 'Ringkasan data eksoplanet, misi antariksa, dan rekam jejak eksplorasi alam semesta.',
-		'source' => 'MODUL · BELAJAR ASTRONOMI',
-		'cta'    => 'Lihat Statistik →',
-		'link'   => home_url( '/belajar-astronomi/statistik/' ),
+		'label'  => 'PASAR LIVE',
+		'badge'  => 'GRAFIK',
+		'title'  => 'Grafik Pasar & Komoditas Live',
+		'desc'   => 'Pantau pergerakan IHSG, kurs USD/IDR, Emas (XAU/USD), dan Bitcoin secara interaktif.',
+		'source' => 'ALAT · RUBRIK EKONOMI',
+		'cta'    => 'Buka Grafik Pasar →',
+		'link'   => home_url( '/category/ekonomi/' ),
 	),
 );
 
