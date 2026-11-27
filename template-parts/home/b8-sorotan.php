@@ -46,7 +46,7 @@ if ( empty( $all_posts ) ) {
 		<div class="if-section-header">
 			<h2 class="if-section-header__title"><?php esc_html_e( 'Sorotan', 'indfir-2026' ); ?></h2>
 			<div class="if-section-header__line" aria-hidden="true"></div>
-			<a href="<?php echo esc_url( home_url( '/berita/' ) ); ?>" class="if-section-header__link">
+			<a href="<?php echo esc_url( home_url( '/category/berita/' ) ); ?>" class="if-section-header__link">
 				<?php esc_html_e( 'Semua berita →', 'indfir-2026' ); ?>
 			</a>
 		</div>

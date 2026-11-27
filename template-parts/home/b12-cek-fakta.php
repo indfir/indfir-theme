@@ -98,7 +98,7 @@ if ( $popular_query->have_posts() ) {
 					<span class="if-mono if-home-b12__kicker"><?php esc_html_e( 'CEK FAKTA', 'indfir-2026' ); ?></span>
 					<h2 class="if-home-b12__title"><?php esc_html_e( 'Benar atau keliru?', 'indfir-2026' ); ?></h2>
 				</div>
-				<a href="<?php echo esc_url( home_url( '/metodologi-cek-fakta/' ) ); ?>" class="if-home-b12__fact-method">
+				<a href="<?php echo esc_url( home_url( '/editorial-policy/' ) ); ?>" class="if-home-b12__fact-method">
 					<?php esc_html_e( 'Metodologi cek fakta →', 'indfir-2026' ); ?>
 				</a>
 			</div>

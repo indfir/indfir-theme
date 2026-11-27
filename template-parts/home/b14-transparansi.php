@@ -15,10 +15,10 @@ defined( 'ABSPATH' ) || exit;
 			<?php esc_html_e( 'Sebagian artikel disusun dengan bantuan AI. Setiap artikel menampilkan label cara pembuatannya, sumber yang dipakai, dan tanggal pembaruan terakhir. Temukan kesalahan? Laporkan, kami koreksi secara terbuka.', 'indfir-2026' ); ?>
 		</p>
 		<div class="if-home-b14__actions">
-			<a href="<?php echo esc_url( home_url( '/pedoman-ai/' ) ); ?>" class="if-btn if-btn--outline">
+			<a href="<?php echo esc_url( home_url( '/editorial-policy/' ) ); ?>" class="if-btn if-btn--outline">
 				<?php esc_html_e( 'Pedoman AI', 'indfir-2026' ); ?>
 			</a>
-			<a href="<?php echo esc_url( home_url( '/laporkan-koreksi/' ) ); ?>" class="if-btn if-btn--ink">
+			<a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>" class="if-btn if-btn--ink">
 				<?php esc_html_e( 'Laporkan koreksi', 'indfir-2026' ); ?>
 			</a>
 		</div>

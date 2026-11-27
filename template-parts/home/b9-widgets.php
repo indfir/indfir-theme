@@ -72,7 +72,7 @@ if ( ! $has_market && ! $has_matches && ! $has_chart ) {
 						</div>
 					<?php endforeach; ?>
 				</div>
-				<a href="<?php echo esc_url( home_url( '/ekonomi/' ) ); ?>" class="if-widget-footer-link">
+				<a href="<?php echo esc_url( home_url( '/category/ekonomi/' ) ); ?>" class="if-widget-footer-link">
 					<?php esc_html_e( 'Ke rubrik Ekonomi →', 'indfir-2026' ); ?>
 				</a>
 			</div>
@@ -122,7 +122,7 @@ if ( ! $has_market && ! $has_matches && ! $has_chart ) {
 						</a>
 					<?php endwhile; wp_reset_postdata(); ?>
 				</div>
-				<a href="<?php echo esc_url( home_url( '/olahraga/' ) ); ?>" class="if-widget-footer-link">
+				<a href="<?php echo esc_url( home_url( '/category/olahraga/' ) ); ?>" class="if-widget-footer-link">
 					<?php esc_html_e( 'Semua jadwal & hasil →', 'indfir-2026' ); ?>
 				</a>
 			</div>

@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'INDFIR_VERSION', '2.3.6' );
+define( 'INDFIR_VERSION', '2.3.7' );
 define( 'INDFIR_DIR', get_template_directory() );
 define( 'INDFIR_URI', get_template_directory_uri() );
 
@@ -217,6 +217,7 @@ add_action( 'wp_enqueue_scripts', 'indfir_scripts' );
  * 3a. Preconnect to Google Fonts early in <head> & inline minified homepage CSS (0 ms render-blocking)
  */
 function indfir_resource_hints() {
+	echo '<meta name="google-adsense-account" content="ca-pub-4663577290986895">' . "\n";
 	echo '<link rel="preconnect" href="https://fonts.googleapis.com">' . "\n";
 	echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' . "\n";
 }

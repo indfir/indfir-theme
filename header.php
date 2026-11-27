@@ -63,15 +63,14 @@ defined( 'ABSPATH' ) || exit;
 
 		<div class="if-utilbar__right">
 			<nav class="if-utilbar__links" aria-label="<?php esc_attr_e( 'Menu Tambahan', 'indfir-2026' ); ?>">
-				<a href="<?php echo esc_url( home_url( '/tentang/' ) ); ?>"><?php esc_html_e( 'Tentang', 'indfir-2026' ); ?></a>
-				<a href="<?php echo esc_url( home_url( '/kontak/' ) ); ?>"><?php esc_html_e( 'Kontak', 'indfir-2026' ); ?></a>
+				<a href="<?php echo esc_url( home_url( '/about/' ) ); ?>"><?php esc_html_e( 'Tentang', 'indfir-2026' ); ?></a>
+				<a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>"><?php esc_html_e( 'Kontak', 'indfir-2026' ); ?></a>
 				<a href="<?php echo esc_url( home_url( '/pedoman-media-siber/' ) ); ?>"><?php esc_html_e( 'Pedoman Media Siber', 'indfir-2026' ); ?></a>
-				<a href="<?php echo esc_url( home_url( '/kebijakan-privasi/' ) ); ?>"><?php esc_html_e( 'Kebijakan Privasi', 'indfir-2026' ); ?></a>
+				<a href="<?php echo esc_url( home_url( '/privacy-policy/' ) ); ?>"><?php esc_html_e( 'Kebijakan Privasi', 'indfir-2026' ); ?></a>
 			</nav>
 			<span class="if-utilbar__sep" aria-hidden="true"></span>
 			<span class="if-utilbar__lang">
 				<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="is-active">ID</a>
-				<a href="<?php echo esc_url( home_url( '/en/' ) ); ?>">EN</a>
 			</span>
 			<button type="button" class="if-theme-toggle" id="if-theme-toggle" aria-label="<?php esc_attr_e( 'Ganti tema gelap/terang', 'indfir-2026' ); ?>" title="<?php esc_attr_e( 'Ganti tema gelap/terang', 'indfir-2026' ); ?>">
 				<span class="if-theme-toggle__icon if-theme-toggle__icon--moon"><?php echo indfir_icon( 'moon' ); // phpcs:ignore ?></span>
