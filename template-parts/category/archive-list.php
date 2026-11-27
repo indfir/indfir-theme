@@ -17,36 +17,25 @@ $cat_id  = $cat ? $cat->term_id : 0;
 $paged   = isset( $args['paged'] ) ? max( 1, (int) $args['paged'] ) : max( 1, get_query_var( 'paged' ) );
 $topik   = isset( $_GET['topik'] ) ? sanitize_text_field( wp_unslash( $_GET['topik'] ) ) : '';
 
-$query_args = array(
-	'post_type'           => 'post',
-	'post_status'         => 'publish',
-	'posts_per_page'      => 10,
-	'paged'               => $paged,
-	'ignore_sticky_posts' => true,
-);
-
-if ( ! empty( $topik ) ) {
-	$query_args['tax_query'] = array(
-		'relation' => 'OR',
-		array(
-			'taxonomy' => 'category',
-			'field'    => 'slug',
-			'terms'    => $topik,
-		),
-		array(
-			'taxonomy' => 'post_tag',
-			'field'    => 'slug',
-			'terms'    => $topik,
-		),
-	);
+if ( ! empty( $topik ) && function_exists( 'indfir_query_topik_posts' ) ) {
+	$archive_query = indfir_query_topik_posts( $topik, $cat_id, $paged, 10 );
 } else {
-	$query_args['cat'] = $cat_id;
+	$query_args = array(
+		'post_type'           => 'post',
+		'post_status'         => 'publish',
+		'posts_per_page'      => 10,
+		'paged'               => $paged,
+		'ignore_sticky_posts' => true,
+		'cat'                 => $cat_id,
+	);
 	if ( ! empty( $indfir_shown_ids ) && $paged < 2 ) {
 		$query_args['post__not_in'] = $indfir_shown_ids;
 	}
+	$archive_query = new WP_Query( $query_args );
 }
 
-$archive_query = new WP_Query( $query_args );
+$GLOBALS['indfir_archive_max_pages'] = (int) $archive_query->max_num_pages;
+$GLOBALS['indfir_archive_is_topik']  = ! empty( $topik );
 ?>
 
 <section class="if-cat-archive-section" aria-label="<?php esc_attr_e( 'Daftar Arsip Rubrik', 'indfir-2026' ); ?>">

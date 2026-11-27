@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'INDFIR_VERSION', '2.3.10' );
+define( 'INDFIR_VERSION', '2.3.11' );
 define( 'INDFIR_DIR', get_template_directory() );
 define( 'INDFIR_URI', get_template_directory_uri() );
 
@@ -493,6 +493,94 @@ function indfir_exclude_stale_from_sitemap( $excluded_ids ) {
 	return array_merge( $excluded_ids, $cached );
 }
 add_filter( 'wpseo_exclude_from_sitemap_by_post_ids', 'indfir_exclude_stale_from_sitemap', 20 );
+
+/**
+ * 3i. Smart subtopic query resolver for category ?topik= filters and topic tiles.
+ * Maps subtopic slugs to matching categories, tags, or keyword searches so topic filters never show empty.
+ */
+function indfir_query_topik_posts( $topik, $cat_id = 0, $paged = 1, $per_page = 10, $exclude_ids = array() ) {
+	$slug = sanitize_title( $topik );
+
+	// Map subtopic slugs to real categories and/or fallback search keywords
+	$topic_map = array(
+		'antariksa'       => array( 'cats' => array( 'astronomi' ), 'keywords' => array( 'antariksa', 'astronomi', 'nasa', 'planet' ) ),
+		'bumi'            => array( 'cats' => array(), 'keywords' => array( 'bumi', 'iklim', 'gempa', 'lingkungan' ) ),
+		'lingkungan'      => array( 'cats' => array(), 'keywords' => array( 'lingkungan', 'iklim', 'bumi', 'hutan' ) ),
+		'biologi'         => array( 'cats' => array(), 'keywords' => array( 'biologi', 'sel', 'genetika', 'hewan', 'spesies' ) ),
+		'otak-kesehatan'  => array( 'cats' => array(), 'keywords' => array( 'otak', 'kesehatan', 'kanker', 'terapi', 'medis' ) ),
+		'kesehatan'       => array( 'cats' => array(), 'keywords' => array( 'kesehatan', 'medis', 'otak', 'kanker', 'terapi' ) ),
+		'energi-material' => array( 'cats' => array(), 'keywords' => array( 'energi', 'nuklir', 'baterai', 'material', 'surya' ) ),
+		'fisika'          => array( 'cats' => array(), 'keywords' => array( 'fisika', 'kuantum', 'partikel', 'cahaya', 'gravitasi' ) ),
+		'arkeologi'       => array( 'cats' => array(), 'keywords' => array( 'arkeologi', 'fosil', 'purba', 'sejarah', 'kuno' ) ),
+		'film'            => array( 'cats' => array( 'film' ), 'keywords' => array( 'film', 'bioskop', 'serial' ) ),
+		'trading-kripto'  => array( 'cats' => array( 'trading-kripto' ), 'keywords' => array( 'bitcoin', 'kripto', 'ethereum' ) ),
+	);
+
+	$mapped_cats = isset( $topic_map[ $slug ]['cats'] ) ? $topic_map[ $slug ]['cats'] : array();
+	$keywords    = isset( $topic_map[ $slug ]['keywords'] ) ? $topic_map[ $slug ]['keywords'] : array( str_replace( '-', ' ', $slug ) );
+
+	$base = array(
+		'post_type'           => 'post',
+		'post_status'         => 'publish',
+		'posts_per_page'      => $per_page,
+		'paged'               => $paged,
+		'ignore_sticky_posts' => true,
+	);
+	if ( ! empty( $exclude_ids ) && 1 === $paged ) {
+		$base['post__not_in'] = array_map( 'intval', $exclude_ids );
+	}
+
+	// 1. Try mapped category or exact category/tag slug
+	$tax_clauses = array(
+		'relation' => 'OR',
+		array(
+			'taxonomy' => 'category',
+			'field'    => 'slug',
+			'terms'    => array_merge( array( $slug ), $mapped_cats ),
+		),
+		array(
+			'taxonomy' => 'post_tag',
+			'field'    => 'slug',
+			'terms'    => $slug,
+		),
+	);
+	$q = new WP_Query( array_merge( $base, array( 'tax_query' => $tax_clauses ) ) );
+	if ( $q->have_posts() ) {
+		return $q;
+	}
+
+	// 2. Fallback: keyword search within current category (plus astronomi when browsing sains)
+	$scope_cats = array();
+	if ( $cat_id ) {
+		$scope_cats[] = (int) $cat_id;
+		$sains_cat    = get_category_by_slug( 'sains' );
+		$astro_cat    = get_category_by_slug( 'astronomi' );
+		if ( $sains_cat && (int) $cat_id === (int) $sains_cat->term_id && $astro_cat ) {
+			$scope_cats[] = (int) $astro_cat->term_id;
+		}
+	}
+
+	foreach ( $keywords as $kw ) {
+		$args_s = array_merge( $base, array( 's' => $kw ) );
+		if ( ! empty( $scope_cats ) ) {
+			$args_s['category__in'] = $scope_cats;
+		}
+		$q = new WP_Query( $args_s );
+		if ( $q->have_posts() ) {
+			return $q;
+		}
+	}
+
+	// 3. Final fallback: site-wide keyword search on primary keyword
+	foreach ( $keywords as $kw ) {
+		$q = new WP_Query( array_merge( $base, array( 's' => $kw ) ) );
+		if ( $q->have_posts() ) {
+			return $q;
+		}
+	}
+
+	return $q;
+}
 
 /**
  * 4. Post Meta & Reading Time Calculation

@@ -24,13 +24,9 @@ $topics = array(
 
 $topic_cards = array();
 foreach ( $topics as $slug => $label ) {
-	$q = new WP_Query( array(
-		'cat'            => $cat->term_id,
-		'tag'            => $slug,
-		'posts_per_page' => 1,
-		'post_status'    => 'publish',
-		'post__not_in'   => ! empty( $indfir_shown_ids ) ? $indfir_shown_ids : array(),
-	) );
+	$q = function_exists( 'indfir_query_topik_posts' )
+		? indfir_query_topik_posts( $slug, $cat->term_id, 1, 1, ! empty( $indfir_shown_ids ) ? $indfir_shown_ids : array() )
+		: new WP_Query( array( 'cat' => $cat->term_id, 'tag' => $slug, 'posts_per_page' => 1, 'post_status' => 'publish' ) );
 
 	if ( $q->have_posts() ) {
 		$q->the_post();
@@ -51,12 +47,13 @@ foreach ( $topics as $slug => $label ) {
 	wp_reset_postdata();
 }
 
-// Query Seri Band (tag starting with 'seri-' or tag 'tanya-sains')
+// Query Seri Band (tag 'tanya-sains', or fallback to interactive Belajar Astronomi hub)
 $seri_query = new WP_Query( array(
 	'cat'            => $cat->term_id,
 	'tag'            => 'tanya-sains',
 	'posts_per_page' => 1,
 	'post_status'    => 'publish',
+	'no_found_rows'  => true,
 ) );
 $seri_post = $seri_query->have_posts() ? $seri_query->posts[0] : null;
 wp_reset_postdata();
@@ -93,16 +90,16 @@ wp_reset_postdata();
 		<div class="if-wrap">
 			<div class="if-seri-box">
 				<div class="if-seri-box__content">
-					<span class="if-mono if-seri-box__kicker"><?php esc_html_e( 'SERI · TANYA SAINS', 'indfir-2026' ); ?></span>
+					<span class="if-mono if-seri-box__kicker"><?php echo $seri_post ? esc_html__( 'SERI · TANYA SAINS', 'indfir-2026' ) : esc_html__( 'HUB INTERAKTIF · SAINS & ANTARIKSA', 'indfir-2026' ); ?></span>
 					<h3 class="if-seri-box__title">
-						<?php echo $seri_post ? esc_html( $seri_post->post_title ) : esc_html__( 'Pertanyaan Sains yang Tak Terjawab', 'indfir-2026' ); ?>
+						<?php echo $seri_post ? esc_html( $seri_post->post_title ) : esc_html__( 'Belajar Astronomi: Tata Surya 3D & Peta Teleskop', 'indfir-2026' ); ?>
 					</h3>
 					<p class="if-seri-box__desc">
-						<?php echo $seri_post && ! empty( $seri_post->post_excerpt ) ? esc_html( $seri_post->post_excerpt ) : esc_html__( 'Seri mendalam tentang batas pemahaman sains, misteri alam semesta, dan fenomena yang sedang diteliti.', 'indfir-2026' ); ?>
+						<?php echo $seri_post && ! empty( $seri_post->post_excerpt ) ? esc_html( $seri_post->post_excerpt ) : esc_html__( 'Jelajahi simulasi Tata Surya 3D, peta observatorium teleskop dunia, dan statistik penemuan kosmos secara interaktif.', 'indfir-2026' ); ?>
 					</p>
 				</div>
-				<a href="<?php echo $seri_post ? esc_url( get_permalink( $seri_post ) ) : esc_url( add_query_arg( 'topik', 'tanya-sains', get_category_link( $cat->term_id ) ) ); ?>" class="if-btn if-btn--ink if-seri-box__btn">
-					<?php esc_html_e( 'Baca serinya →', 'indfir-2026' ); ?>
+				<a href="<?php echo $seri_post ? esc_url( get_permalink( $seri_post ) ) : esc_url( home_url( '/belajar-astronomi/' ) ); ?>" class="if-btn if-btn--ink if-seri-box__btn">
+					<?php echo $seri_post ? esc_html__( 'Baca serinya →', 'indfir-2026' ) : esc_html__( 'Jelajahi sekarang →', 'indfir-2026' ); ?>
 				</a>
 			</div>
 		</div>
