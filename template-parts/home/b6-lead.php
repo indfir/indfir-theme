@@ -208,7 +208,7 @@ if ( ! empty( $brief_data ) && ! empty( $brief_data['items'] ) ) {
 								</div>
 								<div class="if-home-subcard__body">
 									<span class="if-mono if-home-subcard__kicker"><?php echo esc_html( $sub['kicker'] ); ?></span>
-									<h4 class="if-home-subcard__title"><?php echo esc_html( $sub['title'] ); ?></h4>
+									<h2 class="if-home-subcard__title"><?php echo esc_html( $sub['title'] ); ?></h2>
 									<?php if ( ! empty( $sub['excerpt'] ) ) : ?>
 										<p class="if-home-subcard__excerpt"><?php echo esc_html( wp_trim_words( $sub['excerpt'], 14, '...' ) ); ?></p>
 									<?php endif; ?>

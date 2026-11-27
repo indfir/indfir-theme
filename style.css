@@ -4,7 +4,7 @@ Theme URI: https://indfir.com/
 Author: Indra Firdaus
 Author URI: https://indfir.com/
 Description: Tema editorial modern untuk Indfir.com — Redesign 2026. Menghadirkan tipografi Gloock, Schibsted Grotesk, dan Martian Mono dengan sistem token editorial lengkap, rubrik dinamis, dan modul data.
-Version: 2.3.5
+Version: 2.3.6
 Requires at least: 6.0
 Tested up to: 6.8
 Requires PHP: 7.4
@@ -4791,7 +4791,7 @@ hr {
 .if-desk-header__num {
   font-size: 13px;
   font-weight: 700;
-  color: var(--if-accent);
+  color: var(--if-accent-text);
   letter-spacing: 0.06em;
 }
 
@@ -4913,7 +4913,7 @@ hr {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.05em;
-  color: var(--if-accent);
+  color: var(--if-accent-text);
   text-transform: uppercase;
 }
 
@@ -5021,7 +5021,7 @@ hr {
   font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: var(--if-accent);
+  color: var(--if-accent-text);
   text-transform: uppercase;
 }
 
@@ -5130,7 +5130,7 @@ hr {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: var(--if-accent);
+  color: var(--if-accent-text);
   text-transform: uppercase;
   margin-bottom: 6px;
 }
@@ -5237,7 +5237,7 @@ hr {
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.05em;
-  color: var(--if-accent);
+  color: var(--if-accent-text);
   text-transform: uppercase;
 }
 
@@ -5327,7 +5327,7 @@ hr {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: var(--if-accent);
+  color: var(--if-accent-text);
   text-transform: uppercase;
 }
 
@@ -5905,7 +5905,13 @@ hr {
 
 [data-theme="dark"] .if-home-lead__kicker,
 [data-theme="dark"] .if-home-lead__sub-tag,
-[data-theme="dark"] .if-home-subcard__kicker {
+[data-theme="dark"] .if-home-subcard__kicker,
+[data-theme="dark"] .if-desk-header__num,
+[data-theme="dark"] .if-desk-lead-card__kicker,
+[data-theme="dark"] .if-desk-story-row__kicker,
+[data-theme="dark"] .if-ekonomi-card__kicker,
+[data-theme="dark"] .if-lifestyle-lead__kicker,
+[data-theme="dark"] .if-lifestyle-side-card__kicker {
   color: var(--if-accent);
 }
 
