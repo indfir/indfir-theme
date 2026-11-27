@@ -145,14 +145,14 @@ if ( ! empty( $brief_data ) && ! empty( $brief_data['items'] ) ) {
 							<?php
 							echo wp_get_attachment_image(
 								$lead_post['thumb_id'],
-								'large',
+								'medium_large',
 								false,
 								array(
 									'class'         => 'if-home-lead__img',
 									'fetchpriority' => 'high',
 									'loading'       => false,
 									'decoding'      => 'sync',
-									'sizes'         => '(max-width: 768px) 100vw, (max-width: 1024px) 66vw, 640px',
+									'sizes'         => '(max-width: 768px) calc(100vw - 32px), (max-width: 1024px) 66vw, 640px',
 								)
 							);
 							?>

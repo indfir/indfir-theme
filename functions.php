@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'INDFIR_VERSION', '2.3.3' );
+define( 'INDFIR_VERSION', '2.3.4' );
 define( 'INDFIR_DIR', get_template_directory() );
 define( 'INDFIR_URI', get_template_directory_uri() );
 
@@ -216,26 +216,25 @@ function indfir_resource_hints() {
 add_action( 'wp_head', 'indfir_resource_hints', 1 );
 
 /**
- * 3b. Load Google Fonts asynchronously (non-render-blocking) with noscript fallback
+ * 3b. Load Google Fonts asynchronously (non-render-blocking, low priority) with noscript fallback
  */
 function indfir_async_fonts_style( $html, $handle, $href, $media ) {
 	if ( 'indfir-fonts' !== $handle ) {
 		return $html;
 	}
 	$safe_href = esc_url( $href );
-	return '<link rel="preload" as="style" href="' . $safe_href . '">' . "\n"
-		. '<link rel="stylesheet" id="indfir-fonts-css" href="' . $safe_href . '" media="print" onload="this.media=\'all\'">' . "\n"
+	return '<link rel="stylesheet" id="indfir-fonts-css" href="' . $safe_href . '" media="print" onload="this.media=\'all\'">' . "\n"
 		. '<noscript><link rel="stylesheet" href="' . $safe_href . '"></noscript>' . "\n";
 }
 add_filter( 'style_loader_tag', 'indfir_async_fonts_style', 10, 4 );
 
 /**
- * 3c. Preload LCP Hero Image on Homepage & Single Posts for fast mobile LCP
+ * 3c. Preload LCP Hero Image AFTER main CSS (priority 20) so CSS paints FCP first
  */
 function indfir_preload_lcp_image() {
 	$thumb_id = 0;
-	$size     = 'large';
-	$sizes    = '(max-width: 768px) 100vw, (max-width: 1024px) 66vw, 640px';
+	$size     = 'medium_large';
+	$sizes    = '(max-width: 768px) calc(100vw - 32px), (max-width: 1024px) 66vw, 640px';
 
 	$paged = max( 1, (int) get_query_var( 'page' ), (int) get_query_var( 'paged' ) );
 	if ( ( is_front_page() || is_home() ) && 1 === $paged ) {
@@ -273,7 +272,7 @@ function indfir_preload_lcp_image() {
 	}
 	echo ' fetchpriority="high">' . "\n";
 }
-add_action( 'wp_head', 'indfir_preload_lcp_image', 2 );
+add_action( 'wp_head', 'indfir_preload_lcp_image', 20 );
 
 /**
  * 3d. Remove unnecessary WP emoji overhead on frontend
@@ -285,6 +284,75 @@ function indfir_disable_emojis() {
 	remove_filter( 'comment_text_rss', 'wp_staticize_emoji' );
 }
 add_action( 'init', 'indfir_disable_emojis' );
+
+/**
+ * 3e. Delay heavy 3rd-party scripts (AdSense, GTAG, Google Sign-In) until first user interaction.
+ * Keeps 100% real-user impressions & analytics while preventing mobile LCP/TBT degradation.
+ */
+function indfir_delay_third_party_buffer_start() {
+	if ( is_admin() || is_user_logged_in() || is_feed() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		return;
+	}
+	ob_start( 'indfir_delay_third_party_rewrite' );
+}
+add_action( 'template_redirect', 'indfir_delay_third_party_buffer_start', 1 );
+
+function indfir_delay_third_party_rewrite( $html ) {
+	if ( stripos( $html, '</body>' ) === false ) {
+		return $html;
+	}
+
+	$delayed = 0;
+	$patterns = array(
+		'pagead2.googlesyndication.com/pagead/js/adsbygoogle.js',
+		'www.googletagmanager.com/gtag/js',
+		'accounts.google.com/gsi/client',
+		'data-siwg-config',
+	);
+
+	$html = preg_replace_callback(
+		'/<script\b([^>]*)>(.*?)<\/script>/is',
+		function ( $m ) use ( $patterns, &$delayed ) {
+			$attrs = $m[1];
+			$body  = $m[2];
+			$match = false;
+			foreach ( $patterns as $p ) {
+				if ( stripos( $attrs, $p ) !== false ) {
+					$match = true;
+					break;
+				}
+			}
+			if ( ! $match ) {
+				return $m[0];
+			}
+			$delayed++;
+			// Strip existing type/async/defer and replace src= with data-delay-src=
+			$new_attrs = preg_replace( '/\s+type=(["\']).*?\1/i', '', $attrs );
+			$new_attrs = preg_replace( '/\s+(?:async|defer)(?:=(["\']).*?\1)?/i', '', $new_attrs );
+			$new_attrs = preg_replace( '/\bsrc=(["\'])([^"\']+)\1/i', 'data-delay-src=$1$2$1', $new_attrs );
+			return '<script type="text/indfir-delayed"' . $new_attrs . '>' . $body . '</script>';
+		},
+		$html
+	);
+
+	if ( $delayed > 0 ) {
+		$loader = '<script>(function(){var d=0;function l(){if(d)return;d=1;document.querySelectorAll(\'script[type="text/indfir-delayed"]\').forEach(function(s){var n=document.createElement("script");Array.from(s.attributes).forEach(function(a){if(a.name==="type")return;if(a.name==="data-delay-src")n.src=a.value;else n.setAttribute(a.name,a.value);});if(!n.src&&s.textContent)n.textContent=s.textContent;n.async=true;s.parentNode.replaceChild(n,s);});}["scroll","mousemove","touchstart","pointerdown","keydown"].forEach(function(e){window.addEventListener(e,l,{once:true,passive:true});});})();</script>';
+		$html = str_ireplace( '</body>', $loader . "\n</body>", $html );
+	}
+
+	return $html;
+}
+
+/**
+ * 3f. Auto-purge LiteSpeed Cache once whenever INDFIR_VERSION changes.
+ */
+function indfir_auto_purge_lscache_on_version_bump() {
+	if ( get_option( 'indfir_lscache_ver', '' ) !== INDFIR_VERSION ) {
+		update_option( 'indfir_lscache_ver', INDFIR_VERSION, true );
+		do_action( 'litespeed_purge_all' );
+	}
+}
+add_action( 'init', 'indfir_auto_purge_lscache_on_version_bump', 99 );
 
 /**
  * 4. Post Meta & Reading Time Calculation
