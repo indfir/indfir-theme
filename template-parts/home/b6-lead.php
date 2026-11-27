@@ -142,7 +142,20 @@ if ( ! empty( $brief_data ) && ! empty( $brief_data['items'] ) ) {
 				<div class="if-home-lead__media">
 					<a href="<?php echo esc_url( $lead_post['link'] ); ?>" class="if-home-lead__img-wrap" tabindex="-1" aria-hidden="true">
 						<?php if ( $lead_post['thumb_id'] ) : ?>
-							<?php echo wp_get_attachment_image( $lead_post['thumb_id'], 'large', false, array( 'class' => 'if-home-lead__img' ) ); ?>
+							<?php
+							echo wp_get_attachment_image(
+								$lead_post['thumb_id'],
+								'large',
+								false,
+								array(
+									'class'         => 'if-home-lead__img',
+									'fetchpriority' => 'high',
+									'loading'       => false,
+									'decoding'      => 'sync',
+									'sizes'         => '(max-width: 768px) 100vw, (max-width: 1024px) 66vw, 640px',
+								)
+							);
+							?>
 						<?php else : ?>
 							<div class="if-thumb-placeholder"><?php esc_html_e( '[FOTO UTAMA]', 'indfir-2026' ); ?></div>
 						<?php endif; ?>
@@ -177,7 +190,18 @@ if ( ! empty( $brief_data ) && ! empty( $brief_data['items'] ) ) {
 							<a href="<?php echo esc_url( $sub['link'] ); ?>" class="if-home-subcard">
 								<div class="if-home-subcard__thumb">
 									<?php if ( $sub['thumb_id'] ) : ?>
-										<?php echo wp_get_attachment_image( $sub['thumb_id'], 'medium', false, array( 'class' => 'if-home-subcard__img' ) ); ?>
+										<?php
+										echo wp_get_attachment_image(
+											$sub['thumb_id'],
+											'medium',
+											false,
+											array(
+												'class'    => 'if-home-subcard__img',
+												'loading'  => 'lazy',
+												'decoding' => 'async',
+											)
+										);
+										?>
 									<?php else : ?>
 										<div class="if-thumb-placeholder if-thumb-placeholder--sm"><?php esc_html_e( '[FOTO]', 'indfir-2026' ); ?></div>
 									<?php endif; ?>

@@ -110,7 +110,16 @@ while ( have_posts() ) :
 				<figure class="if-article__hero">
 					<div class="if-wrap if-article__hero-wrap">
 						<div class="if-article__hero-media">
-							<?php the_post_thumbnail( 'indfir-article' ); ?>
+							<?php
+							the_post_thumbnail(
+								'indfir-article',
+								array(
+									'fetchpriority' => 'high',
+									'loading'       => false,
+									'decoding'      => 'sync',
+								)
+							);
+							?>
 						</div>
 						<?php if ( $thumb_caption || $thumb_credit ) : ?>
 							<figcaption class="if-article__hero-caption">
@@ -212,7 +221,7 @@ while ( have_posts() ) :
 									<a href="<?php the_permalink(); ?>" class="if-related-card">
 										<div class="if-related-card__thumb">
 											<?php if ( has_post_thumbnail() ) : ?>
-												<?php the_post_thumbnail( 'medium' ); ?>
+												<?php the_post_thumbnail( 'medium', array( 'loading' => 'lazy', 'decoding' => 'async' ) ); ?>
 											<?php else : ?>
 												<div class="if-placeholder">FOTO</div>
 											<?php endif; ?>
@@ -258,7 +267,7 @@ while ( have_posts() ) :
 								<a href="<?php the_permalink(); ?>" class="if-next-card">
 									<div class="if-next-card__thumb">
 										<?php if ( has_post_thumbnail() ) : ?>
-											<?php the_post_thumbnail( 'indfir-lead' ); ?>
+											<?php the_post_thumbnail( 'indfir-lead', array( 'loading' => 'lazy', 'decoding' => 'async' ) ); ?>
 										<?php else : ?>
 											<div class="if-placeholder">FOTO</div>
 										<?php endif; ?>

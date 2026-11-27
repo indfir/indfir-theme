@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'INDFIR_VERSION', '2.3.2' );
+define( 'INDFIR_VERSION', '2.3.3' );
 define( 'INDFIR_DIR', get_template_directory() );
 define( 'INDFIR_URI', get_template_directory_uri() );
 
@@ -142,10 +142,10 @@ function indfir_setup() {
 add_action( 'after_setup_theme', 'indfir_setup' );
 
 /**
- * 3. Enqueue Scripts & Styles
+ * 3. Enqueue Scripts & Styles (Performance Optimized: split & minified CSS, async fonts, deferred JS)
  */
 function indfir_scripts() {
-	// Google Fonts: Gloock, Martian Mono, Schibsted Grotesk
+	// Google Fonts: Gloock, Martian Mono, Schibsted Grotesk (loaded non-blocking via indfir_async_fonts_style)
 	wp_enqueue_style(
 		'indfir-fonts',
 		'https://fonts.googleapis.com/css2?family=Gloock&family=Martian+Mono:wght@400;500;600&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap',
@@ -153,29 +153,44 @@ function indfir_scripts() {
 		null
 	);
 
-	// Main stylesheet with dynamic cache-buster
-	$style_ver = INDFIR_VERSION . '.' . ( file_exists( INDFIR_DIR . '/style.css' ) ? filemtime( INDFIR_DIR . '/style.css' ) : time() );
+	// Split & minified main stylesheet (homepage vs inner pages) to reduce unused & unminified CSS
+	$paged      = max( 1, (int) get_query_var( 'page' ), (int) get_query_var( 'paged' ) );
+	$is_home_p1 = ( is_front_page() || is_home() ) && ( 1 === $paged );
+	$bundle_rel = $is_home_p1 ? '/assets/css/home-bundle.min.css' : '/assets/css/inner-bundle.min.css';
+
+	if ( file_exists( INDFIR_DIR . $bundle_rel ) ) {
+		$style_uri = INDFIR_URI . $bundle_rel;
+		$style_ver = INDFIR_VERSION . '.' . filemtime( INDFIR_DIR . $bundle_rel );
+	} else {
+		$style_uri = get_stylesheet_uri();
+		$style_ver = INDFIR_VERSION . '.' . ( file_exists( INDFIR_DIR . '/style.css' ) ? filemtime( INDFIR_DIR . '/style.css' ) : time() );
+	}
+
 	wp_enqueue_style(
 		'indfir-style',
-		get_stylesheet_uri(),
+		$style_uri,
 		array(),
 		$style_ver
 	);
 
-	// Theme scripts (vanilla JS)
+	// Theme scripts (vanilla JS, deferred)
+	$js_ver = INDFIR_VERSION . '.' . ( file_exists( INDFIR_DIR . '/assets/js/theme.js' ) ? filemtime( INDFIR_DIR . '/assets/js/theme.js' ) : time() );
 	wp_enqueue_script(
 		'indfir-theme',
 		INDFIR_URI . '/assets/js/theme.js',
 		array(),
-		$style_ver,
-		true
+		$js_ver,
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
 	);
 
 	// Almanak (page-calendar.php): own stylesheet + script, only on that page
 	if ( is_page( 'calendar' ) ) {
 		$alm_ver = INDFIR_VERSION . '.' . filemtime( INDFIR_DIR . '/assets/css/almanac.css' );
 		wp_enqueue_style( 'indfir-almanac', INDFIR_URI . '/assets/css/almanac.css', array( 'indfir-style' ), $alm_ver );
-		wp_enqueue_script( 'indfir-almanac', INDFIR_URI . '/assets/js/almanac.js', array(), $alm_ver, true );
+		wp_enqueue_script( 'indfir-almanac', INDFIR_URI . '/assets/js/almanac.js', array(), $alm_ver, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 	}
 
 	// Pass REST API data for client enhancements (read progress, quiz, last-visit)
@@ -190,6 +205,86 @@ function indfir_scripts() {
 	);
 }
 add_action( 'wp_enqueue_scripts', 'indfir_scripts' );
+
+/**
+ * 3a. Preconnect to Google Fonts early in <head>
+ */
+function indfir_resource_hints() {
+	echo '<link rel="preconnect" href="https://fonts.googleapis.com">' . "\n";
+	echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' . "\n";
+}
+add_action( 'wp_head', 'indfir_resource_hints', 1 );
+
+/**
+ * 3b. Load Google Fonts asynchronously (non-render-blocking) with noscript fallback
+ */
+function indfir_async_fonts_style( $html, $handle, $href, $media ) {
+	if ( 'indfir-fonts' !== $handle ) {
+		return $html;
+	}
+	$safe_href = esc_url( $href );
+	return '<link rel="preload" as="style" href="' . $safe_href . '">' . "\n"
+		. '<link rel="stylesheet" id="indfir-fonts-css" href="' . $safe_href . '" media="print" onload="this.media=\'all\'">' . "\n"
+		. '<noscript><link rel="stylesheet" href="' . $safe_href . '"></noscript>' . "\n";
+}
+add_filter( 'style_loader_tag', 'indfir_async_fonts_style', 10, 4 );
+
+/**
+ * 3c. Preload LCP Hero Image on Homepage & Single Posts for fast mobile LCP
+ */
+function indfir_preload_lcp_image() {
+	$thumb_id = 0;
+	$size     = 'large';
+	$sizes    = '(max-width: 768px) 100vw, (max-width: 1024px) 66vw, 640px';
+
+	$paged = max( 1, (int) get_query_var( 'page' ), (int) get_query_var( 'paged' ) );
+	if ( ( is_front_page() || is_home() ) && 1 === $paged ) {
+		$lead_q = new WP_Query(
+			array(
+				'posts_per_page'      => 1,
+				'post_status'         => 'publish',
+				'ignore_sticky_posts' => false,
+				'no_found_rows'       => true,
+				'fields'              => 'ids',
+			)
+		);
+		if ( ! empty( $lead_q->posts ) ) {
+			$thumb_id = (int) get_post_thumbnail_id( $lead_q->posts[0] );
+		}
+	} elseif ( is_singular( 'post' ) ) {
+		$thumb_id = (int) get_post_thumbnail_id( get_queried_object_id() );
+		$size     = 'indfir-article';
+		$sizes    = '(max-width: 1024px) 100vw, 1280px';
+	}
+
+	if ( ! $thumb_id ) {
+		return;
+	}
+
+	$img_src = wp_get_attachment_image_url( $thumb_id, $size );
+	if ( ! $img_src ) {
+		return;
+	}
+
+	$srcset = wp_get_attachment_image_srcset( $thumb_id, $size );
+	echo '<link rel="preload" as="image" href="' . esc_url( $img_src ) . '"';
+	if ( $srcset ) {
+		echo ' imagesrcset="' . esc_attr( $srcset ) . '" imagesizes="' . esc_attr( $sizes ) . '"';
+	}
+	echo ' fetchpriority="high">' . "\n";
+}
+add_action( 'wp_head', 'indfir_preload_lcp_image', 2 );
+
+/**
+ * 3d. Remove unnecessary WP emoji overhead on frontend
+ */
+function indfir_disable_emojis() {
+	remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+	remove_action( 'wp_print_styles', 'print_emoji_styles' );
+	remove_filter( 'the_content_feed', 'wp_staticize_emoji' );
+	remove_filter( 'comment_text_rss', 'wp_staticize_emoji' );
+}
+add_action( 'init', 'indfir_disable_emojis' );
 
 /**
  * 4. Post Meta & Reading Time Calculation
